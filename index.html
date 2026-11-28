@@ -41,13 +41,11 @@
     </script>
     <style>
         body { font-family: 'Inter', sans-serif; }
-        /* Custom Scrollbar */
         ::-webkit-scrollbar { width: 6px; height: 6px; }
         ::-webkit-scrollbar-track { background: #f1f5f9; }
         ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
         ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
 
-        /* Print Styles untuk Laporan Resmi */
         @media print {
             body * { visibility: hidden; }
             #print-area, #print-area * { visibility: visible; }
@@ -87,7 +85,6 @@
         
         <!-- SIDEBAR NAVIGASI (KIRI) -->
         <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-72 bg-blue-950 text-white transform -translate-x-full lg:translate-x-0 lg:static lg:inset-0 transition-transform duration-300 ease-in-out flex flex-col shadow-xl">
-            <!-- Brand Header (Logo & TP Dinamis) -->
             <div class="p-5 border-b border-blue-900/80 flex items-center gap-3.5 bg-blue-900/40">
                 <div id="sidebar-logo-container" class="w-11 h-11 rounded-xl bg-gradient-to-br from-sky-400 to-blue-600 flex items-center justify-center shadow-lg shrink-0 overflow-hidden">
                     <i class="fa-solid fa-school-flag text-white text-xl"></i>
@@ -102,7 +99,6 @@
                 </button>
             </div>
 
-            <!-- User Role Switcher / Info Akun -->
             <div class="p-4 border-b border-blue-900/60 bg-blue-900/20">
                 <div class="flex items-center justify-between mb-1.5">
                     <label class="text-[10px] uppercase tracking-wider text-sky-300 font-semibold">Hak Akses Aktif</label>
@@ -117,7 +113,6 @@
                 <p id="role-desc" class="text-[11px] text-blue-300 mt-1.5 leading-snug">Akses pengisian kehadiran guru & siswa, penanganan kelas kosong, dan laporan harian.</p>
             </div>
 
-            <!-- Menu Navigasi -->
             <nav class="flex-1 overflow-y-auto py-4 px-3 space-y-1" id="nav-menu">
                 <button onclick="navigate('dashboard')" data-nav="dashboard" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all bg-sky-600 text-white shadow-md">
                     <i class="fa-solid fa-chart-pie w-5 text-center"></i>
@@ -170,7 +165,6 @@
                 </button>
             </nav>
 
-            <!-- Footer Sidebar -->
             <div class="p-4 border-t border-blue-900/80 text-[11px] text-blue-300 bg-blue-950">
                 <p class="italic text-sky-300 font-medium mb-1">"Tertib Administrasi, Terpantau Kehadiran, Terjaga Pembelajaran."</p>
                 <div class="flex items-center justify-between text-blue-400 mt-2">
@@ -180,13 +174,11 @@
             </div>
         </aside>
 
-        <!-- OVERLAY MOBILE -->
         <div id="sidebar-overlay" onclick="toggleSidebar()" class="fixed inset-0 bg-slate-900/50 z-30 hidden lg:hidden"></div>
 
         <!-- KONTEN UTAMA -->
         <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
             
-            <!-- TOP BAR -->
             <header class="bg-white border-b border-slate-200 px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3 shadow-sm z-20">
                 <div class="flex items-center gap-3">
                     <button onclick="toggleSidebar()" class="lg:hidden p-2 rounded-xl text-slate-600 hover:bg-slate-100">
@@ -198,7 +190,6 @@
                     </div>
                 </div>
 
-                <!-- Status Cloud Sync & Filter Tanggal Global -->
                 <div class="flex items-center gap-2 sm:gap-3 ml-auto">
                     <button onclick="navigate('master-data')" id="top-cloud-badge" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold hover:bg-amber-100 transition" title="Klik untuk atur sinkronisasi antar-HP">
                         <i class="fa-solid fa-cloud-arrow-up"></i>
@@ -214,7 +205,6 @@
                 </div>
             </header>
 
-            <!-- BANNER PERINGATAN KELAS BELUM DITANGANI -->
             <div id="global-alert-banner" class="hidden bg-rose-600 text-white px-4 sm:px-6 py-2.5 text-xs sm:text-sm font-medium flex items-center justify-between shadow-md">
                 <div class="flex items-center gap-2.5">
                     <i class="fa-solid fa-bell fa-shake text-amber-300 text-base"></i>
@@ -225,12 +215,10 @@
                 </button>
             </div>
 
-            <!-- MAIN SCROLLABLE AREA -->
             <main class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6" id="main-content">
 
                 <!-- ==================== 1. DASHBOARD UTAMA ==================== -->
                 <section id="view-dashboard" class="space-y-6">
-                    <!-- Hero Banner Informasi Hari & Petugas -->
                     <div class="bg-gradient-to-r from-blue-900 via-blue-800 to-sky-700 rounded-2xl p-5 sm:p-6 text-white shadow-lg flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
                         <div>
                             <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-sky-200 text-xs font-semibold mb-2">
@@ -250,9 +238,7 @@
                         </div>
                     </div>
 
-                    <!-- Kartu Statistik Utama (Grid 4 Kolom) -->
                     <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-                        <!-- Guru Hadir -->
                         <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:shadow-md transition">
                             <div class="flex justify-between items-start">
                                 <div>
@@ -266,7 +252,6 @@
                             <p id="stat-guru-total" class="text-xs text-slate-500 mt-3">Dari total 0 guru terdaftar</p>
                         </div>
 
-                        <!-- Guru Tidak Hadir -->
                         <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:shadow-md transition">
                             <div class="flex justify-between items-start">
                                 <div>
@@ -284,7 +269,6 @@
                             </div>
                         </div>
 
-                        <!-- Kehadiran Siswa -->
                         <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:shadow-md transition">
                             <div class="flex justify-between items-start">
                                 <div>
@@ -305,7 +289,6 @@
                             </div>
                         </div>
 
-                        <!-- Kelas Harus Ditangani -->
                         <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:shadow-md transition">
                             <div class="flex justify-between items-start">
                                 <div>
@@ -320,7 +303,6 @@
                         </div>
                     </div>
 
-                    <!-- Grafik Ringkasan Harian & Daftar Kelas Kosong -->
                     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
                         <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm lg:col-span-2">
                             <div class="flex items-center justify-between mb-4">
@@ -344,7 +326,6 @@
                 <!-- ==================== 2. MENU DATA GURU PIKET ==================== -->
                 <section id="view-piket" class="hidden space-y-6">
                     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                        <!-- Form Input Tugas Piket (4 Orang) -->
                         <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm lg:col-span-1">
                             <h3 class="font-bold text-blue-950 text-base mb-4 border-b border-slate-100 pb-3">
                                 <i class="fa-solid fa-clipboard-user text-sky-500 mr-2"></i>Form Tugas Piket Harian (4 Guru)
@@ -390,7 +371,6 @@
                             </form>
                         </div>
 
-                        <!-- Riwayat Tugas Piket -->
                         <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm lg:col-span-2">
                             <div class="flex flex-wrap items-center justify-between gap-2 mb-4 border-b border-slate-100 pb-3">
                                 <h3 class="font-bold text-blue-950 text-base"><i class="fa-solid fa-clock-rotate-left text-sky-500 mr-2"></i>Riwayat Tugas & Kejadian Piket</h3>
@@ -541,7 +521,6 @@
                                 </div>
                             </div>
 
-                            <!-- Import Excel Siswa -->
                             <div class="flex flex-wrap items-center gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
                                 <div class="text-xs text-slate-600 mr-2">
                                     <p class="font-bold text-slate-800">Impor Data Siswa (Excel)</p>
@@ -557,7 +536,6 @@
                             </div>
                         </div>
 
-                        <!-- Ringkasan Otomatis Per Kelas -->
                         <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 my-4">
                             <div class="bg-slate-50 rounded-xl p-3 border border-slate-200 text-center">
                                 <span class="text-[11px] font-semibold text-slate-500 block">Total Siswa</span>
@@ -581,7 +559,6 @@
                             </div>
                         </div>
 
-                        <!-- Tabel Siswa -->
                         <div class="overflow-x-auto">
                             <table class="w-full text-left border-collapse text-sm">
                                 <thead>
@@ -624,9 +601,7 @@
                         </div>
                     </div>
 
-                    <!-- DOKUMEN LAPORAN RESMI (PRINT AREA) -->
                     <div id="print-area" class="bg-white rounded-2xl p-6 sm:p-10 border border-slate-200 shadow-sm max-w-5xl mx-auto text-slate-900">
-                        <!-- Kop Surat Sekolah -->
                         <div class="border-b-4 border-double border-slate-900 pb-3 mb-6 text-center leading-tight">
                             <p class="text-xs sm:text-sm font-bold uppercase tracking-wide">PEMERINTAH KABUPATEN KULON PROGO</p>
                             <p class="text-xs sm:text-sm font-bold uppercase tracking-wide">DINAS PENDIDIKAN PEMUDA DAN OLAH RAGA</p>
@@ -645,7 +620,6 @@
                             <p id="rep-tp-text" class="text-xs text-slate-600 font-semibold mt-0.5">Tahun Pelajaran 2026/2027</p>
                         </div>
 
-                        <!-- A. Identitas Petugas Piket -->
                         <div class="mb-6">
                             <h4 class="font-bold text-sm uppercase bg-slate-100 px-3 py-1.5 border-l-4 border-blue-900 mb-3">A. Identitas Petugas Piket</h4>
                             <table class="w-full text-xs sm:text-sm">
@@ -664,7 +638,6 @@
                             </table>
                         </div>
 
-                        <!-- B. Rekap Kehadiran Guru -->
                         <div class="mb-6">
                             <h4 class="font-bold text-sm uppercase bg-slate-100 px-3 py-1.5 border-l-4 border-blue-900 mb-3">B. Rekapitulasi Kehadiran Guru</h4>
                             <div class="grid grid-cols-5 gap-2 text-center border border-slate-300 rounded-lg overflow-hidden text-xs sm:text-sm">
@@ -691,7 +664,6 @@
                             </div>
                         </div>
 
-                        <!-- C & D. Rekap Guru Tidak Hadir & Tindak Lanjut Tugas -->
                         <div class="mb-6">
                             <h4 class="font-bold text-sm uppercase bg-slate-100 px-3 py-1.5 border-l-4 border-blue-900 mb-3">C & D. Rekap Guru Tidak Hadir, Kelas Ditinggalkan & Tindak Lanjut</h4>
                             <div class="overflow-x-auto">
@@ -711,7 +683,6 @@
                             </div>
                         </div>
 
-                        <!-- E. Rekap Kehadiran Siswa Per Kelas -->
                         <div class="mb-6">
                             <h4 class="font-bold text-sm uppercase bg-slate-100 px-3 py-1.5 border-l-4 border-blue-900 mb-3">E. Rekapitulasi Kehadiran Siswa Per Kelas</h4>
                             <div class="overflow-x-auto">
@@ -732,7 +703,6 @@
                             </div>
                         </div>
 
-                        <!-- F. Catatan Kejadian Selama Piket -->
                         <div class="mb-8">
                             <h4 class="font-bold text-sm uppercase bg-slate-100 px-3 py-1.5 border-l-4 border-blue-900 mb-2">F. Catatan Kejadian Selama Piket</h4>
                             <div id="rep-catatan-piket" class="border border-slate-300 rounded-lg p-3 text-xs sm:text-sm min-h-[60px] bg-slate-50/50">
@@ -740,7 +710,6 @@
                             </div>
                         </div>
 
-                        <!-- G. Pengesahan Kepala Sekolah & Petugas Piket -->
                         <div class="grid grid-cols-2 gap-8 pt-4 text-xs sm:text-sm">
                             <div class="text-center">
                                 <p>Mengetahui,</p>
@@ -846,7 +815,7 @@
                                     <i class="fa-solid fa-cloud"></i> SINKRONISASI MULTI-PERANGKAT (REAL-TIME)
                                 </div>
                                 <h3 class="font-bold text-lg">Koneksi Database Cloud Supabase</h3>
-                                <p class="text-xs text-blue-200 mt-0.5">Hubungkan ke proyek Supabase gratis agar isian dari HP Guru A langsung muncul di HP Guru B dan Laptop Kepala Sekolah.</p>
+                                <p class="text-xs text-blue-200 mt-0.5">Gunakan <b>Project URL</b> dan <b>Anon Public Key (JWT eyJ...)</b> agar isian antar-HP & laptop tersinkronisasi ke tabel <code>piket_store</code>.</p>
                             </div>
                             <div id="cloud-panel-badge" class="px-3.5 py-2 rounded-xl bg-amber-500/20 border border-amber-400/40 text-amber-200 text-xs font-bold shrink-0">
                                 <i class="fa-solid fa-circle-exclamation mr-1"></i> Belum Terhubung ke Cloud
@@ -855,33 +824,38 @@
 
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
                             <div>
-                                <label class="block text-xs font-semibold text-sky-200 mb-1">Supabase Project URL</label>
+                                <div class="flex items-center justify-between mb-1">
+                                    <label class="text-xs font-semibold text-sky-200">Supabase Project URL</label>
+                                    <button type="button" onclick="clearCloudField('set-sb-url')" class="text-[11px] text-rose-300 hover:text-white underline">Kosongkan URL</button>
+                                </div>
                                 <input type="text" id="set-sb-url" placeholder="https://xxxxxxxxxxxx.supabase.co" class="w-full rounded-xl border border-blue-700 bg-blue-950/80 text-white px-3.5 py-2 text-xs font-mono focus:ring-2 focus:ring-sky-400 focus:outline-none">
                             </div>
                             <div>
-                                <label class="block text-xs font-semibold text-sky-200 mb-1">Supabase Anon Public Key</label>
+                                <div class="flex items-center justify-between mb-1">
+                                    <label class="text-xs font-semibold text-sky-200">Supabase Anon Public Key (eyJ...)</label>
+                                    <button type="button" onclick="clearCloudField('set-sb-key')" class="text-[11px] text-rose-300 hover:text-white underline">Kosongkan Key Lama</button>
+                                </div>
                                 <input type="text" id="set-sb-key" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." class="w-full rounded-xl border border-blue-700 bg-blue-950/80 text-white px-3.5 py-2 text-xs font-mono focus:ring-2 focus:ring-sky-400 focus:outline-none">
                             </div>
                         </div>
 
                         <div class="flex flex-wrap items-center gap-2.5 mt-4">
-                            <button onclick="saveAndConnectSupabase()" class="bg-sky-500 hover:bg-sky-400 text-blue-950 font-bold text-xs px-4 py-2.5 rounded-xl transition shadow-sm">
+                            <button type="button" onclick="saveAndConnectSupabase()" class="bg-sky-500 hover:bg-sky-400 text-blue-950 font-bold text-xs px-4 py-2.5 rounded-xl transition shadow-sm">
                                 <i class="fa-solid fa-plug-circle-check mr-1.5"></i> Simpan & Hubungkan Cloud
                             </button>
-                            <button onclick="pushLocalToCloudForce()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs px-4 py-2.5 rounded-xl transition">
+                            <button type="button" onclick="pushLocalToCloudForce()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs px-4 py-2.5 rounded-xl transition">
                                 <i class="fa-solid fa-cloud-arrow-up mr-1.5"></i> Kirim Data Perangkat Ini ke Cloud
                             </button>
-                            <button onclick="manualCloudPull()" class="bg-blue-800 hover:bg-blue-700 text-white font-semibold text-xs px-4 py-2.5 rounded-xl transition">
+                            <button type="button" onclick="manualCloudPull()" class="bg-blue-800 hover:bg-blue-700 text-white font-semibold text-xs px-4 py-2.5 rounded-xl transition">
                                 <i class="fa-solid fa-cloud-arrow-down mr-1.5"></i> Tarik Data Terbaru dari Cloud
                             </button>
-                            <button onclick="copyShareLinkWithCloud()" class="bg-white/10 hover:bg-white/20 text-sky-200 font-semibold text-xs px-4 py-2.5 rounded-xl transition ml-auto">
+                            <button type="button" onclick="copyShareLinkWithCloud()" class="bg-white/10 hover:bg-white/20 text-sky-200 font-semibold text-xs px-4 py-2.5 rounded-xl transition ml-auto">
                                 <i class="fa-solid fa-share-nodes mr-1.5"></i> Salin Link Otomatis Terhubung untuk Guru Lain
                             </button>
                         </div>
                     </div>
 
                     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                        <!-- Kolom Kiri: Database Guru -->
                         <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-col">
                             <div class="flex items-center justify-between gap-2 mb-3 pb-3 border-b border-slate-100">
                                 <div>
@@ -906,9 +880,7 @@
                             </div>
                         </div>
 
-                        <!-- Kolom Kanan: Identitas Sekolah, Kepala Sekolah, PIN & Log -->
                         <div class="space-y-6">
-                            <!-- Pengaturan Logo & Tahun Pelajaran -->
                             <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
                                 <h3 class="font-bold text-blue-950 text-base mb-1"><i class="fa-solid fa-school text-sky-500 mr-2"></i>Pengaturan Logo & Tahun Pelajaran</h3>
                                 <p class="text-[11px] text-slate-500 mb-3">Ubah logo sekolah di pojok kiri atas dan keterangan Tahun Pelajaran secara manual.</p>
@@ -934,7 +906,6 @@
                                 </button>
                             </div>
 
-                            <!-- Pengaturan Kepala Sekolah -->
                             <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
                                 <h3 class="font-bold text-blue-950 text-base mb-1"><i class="fa-solid fa-id-card text-sky-500 mr-2"></i>Pengaturan Kepala Sekolah (Pengesahan Laporan)</h3>
                                 <p class="text-[11px] text-slate-500 mb-3">Nama dan NIP ini otomatis tercantum pada kolom tanda tangan laporan harian.</p>
@@ -953,7 +924,6 @@
                                 </button>
                             </div>
 
-                            <!-- Pengaturan PIN Keamanan Akun (Admin Only) -->
                             <div class="admin-only bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
                                 <h3 class="font-bold text-blue-950 text-base mb-1"><i class="fa-solid fa-key text-amber-500 mr-2"></i>Pengaturan PIN Keamanan Akses</h3>
                                 <p class="text-[11px] text-slate-500 mb-3">Ubah PIN login untuk masing-masing tingkat pengguna agar data sekolah terlindungi.</p>
@@ -976,7 +946,6 @@
                                 </button>
                             </div>
 
-                            <!-- Audit Trail / Log Perubahan Data -->
                             <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
                                 <div class="flex items-center justify-between mb-3">
                                     <h3 class="font-bold text-blue-950 text-base"><i class="fa-solid fa-list-check text-sky-500 mr-2"></i>Log Perubahan & Aktivitas Sistem</h3>
@@ -992,11 +961,7 @@
         </div>
     </div>
 
-    <!-- ==================== JAVASCRIPT LOGIC & DATABASE ==================== -->
     <script>
-        // --- 1. KONFIGURASI SUPABASE CLOUD & STORAGE LOKAL ---
-        // OPSIONAL: Anda juga dapat menempelkan URL & Anon Key langsung di 2 baris konstanta di bawah ini
-        // sebelum mengunggah file index.html ke GitHub Pages agar otomatis tersambung di semua HP!
         const HARDCODED_SUPABASE_URL = '';
         const HARDCODED_SUPABASE_KEY = '';
 
@@ -1018,21 +983,10 @@
         let cloudSyncTimer = null;
         let isApplyingRemoteUpdate = false;
 
-        // Data Awal Realistis SMP Negeri 3 Wates (Tahun Pelajaran 2026/2027)
         const defaultDatabase = {
-            pins: {
-                GURU_PIKET: '1234',
-                ADMIN: '2026',
-                KEPSEK: '3333'
-            },
-            branding: {
-                tp: 'TP 2026/2027',
-                logoData: ''
-            },
-            kepsek: {
-                nama: 'Drs. H. Sutrisno, M.Pd.',
-                nip: '19680512 199412 1 002'
-            },
+            pins: { GURU_PIKET: '1234', ADMIN: '2026', KEPSEK: '3333' },
+            branding: { tp: 'TP 2026/2027', logoData: '' },
+            kepsek: { nama: 'Drs. H. Sutrisno, M.Pd.', nip: '19680512 199412 1 002' },
             classes: ['VII A', 'VII B', 'VII C', 'VII D', 'VIII A', 'VIII B', 'VIII C', 'VIII D', 'IX A', 'IX B', 'IX C', 'IX D'],
             teachers: [
                 { id: 'G01', nama: 'Budi Santoso, S.Pd.', nip: '197504102000031004', mapel: 'Matematika' },
@@ -1145,14 +1099,37 @@
                 localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify(cfg));
                 return cfg;
             }
-            if (HARDCODED_SUPABASE_URL && HARDCODED_SUPABASE_KEY) {
-                return { url: HARDCODED_SUPABASE_URL.trim(), key: HARDCODED_SUPABASE_KEY.trim() };
-            }
             try {
                 const saved = JSON.parse(localStorage.getItem(CLOUD_CFG_KEY) || 'null');
-                if (saved && saved.url && saved.key) return saved;
+                if (saved && (saved.url || saved.key)) return saved;
             } catch (e) {}
+            if (HARDCODED_SUPABASE_URL || HARDCODED_SUPABASE_KEY) {
+                return { url: HARDCODED_SUPABASE_URL.trim(), key: HARDCODED_SUPABASE_KEY.trim() };
+            }
             return null;
+        }
+
+        function clearCloudField(inputId) {
+            const el = document.getElementById(inputId);
+            if (!el) return;
+            el.value = '';
+            el.focus();
+
+            // Bersihkan juga dari query URL jika ada agar tidak tertimpa saat reload
+            const urlObj = new URL(window.location.href);
+            if (inputId === 'set-sb-url') urlObj.searchParams.delete('sb_url');
+            if (inputId === 'set-sb-key') urlObj.searchParams.delete('sb_key');
+            window.history.replaceState({}, '', urlObj.toString());
+
+            const currentUrl = document.getElementById('set-sb-url')?.value.trim() || '';
+            const currentKey = document.getElementById('set-sb-key')?.value.trim() || '';
+            localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify({ url: currentUrl, key: currentKey }));
+
+            if (!currentUrl || !currentKey) {
+                supabaseClient = null;
+                updateCloudStatusUI('offline');
+            }
+            showToast('Kolom dikosongkan. Silakan tempel nilai baru.', 'info');
         }
 
         function updateCloudStatusUI(state, customMsg = '') {
@@ -1189,6 +1166,10 @@
                     topBadge.innerHTML = `<i class="fa-solid fa-cloud-arrow-up"></i><span class="hidden sm:inline">Lokal (Atur Cloud)</span>`;
                 }
                 if (sideStatus) sideStatus.innerHTML = `<i class="fa-solid fa-hard-drive text-amber-400 mr-1"></i>Mode Lokal`;
+                if (panelBadge) {
+                    panelBadge.className = 'px-3.5 py-2 rounded-xl bg-amber-500/20 border border-amber-400/40 text-amber-200 text-xs font-bold shrink-0';
+                    panelBadge.innerHTML = `<i class="fa-solid fa-circle-exclamation mr-1"></i> Belum Terhubung ke Cloud`;
+                }
             }
         }
 
@@ -1197,15 +1178,19 @@
             const urlInput = document.getElementById('set-sb-url');
             const keyInput = document.getElementById('set-sb-key');
             if (cfg) {
-                if (urlInput) urlInput.value = cfg.url;
-                if (keyInput) keyInput.value = cfg.key;
+                if (urlInput && document.activeElement !== urlInput) urlInput.value = cfg.url || '';
+                if (keyInput && document.activeElement !== keyInput) keyInput.value = cfg.key || '';
             }
-            if (!cfg || !window.supabase) {
+            if (!cfg || !cfg.url || !cfg.key || !window.supabase) {
+                supabaseClient = null;
                 updateCloudStatusUI('offline');
                 return;
             }
 
             try {
+                if (supabaseClient && typeof supabaseClient.removeAllChannels === 'function') {
+                    await supabaseClient.removeAllChannels();
+                }
                 supabaseClient = window.supabase.createClient(cfg.url, cfg.key);
                 updateCloudStatusUI('syncing');
 
@@ -1213,9 +1198,8 @@
                     await pullFromSupabase(false);
                 }
 
-                // Dengarkan perubahan real-time dari HP/laptop lain
                 supabaseClient
-                    .channel('piket_smpn3wates_realtime')
+                    .channel('piket_smpn3wates_realtime_' + Date.now())
                     .on('postgres_changes', { event: '*', schema: 'public', table: 'piket_store', filter: `id=eq.${CLOUD_ROW_ID}` }, (payload) => {
                         if (payload.new && payload.new.data) {
                             isApplyingRemoteUpdate = true;
@@ -1250,7 +1234,7 @@
 
         async function pushToSupabase(showNotification = true) {
             if (!supabaseClient) {
-                if (showNotification) showToast('Masukkan URL dan Anon Key Supabase terlebih dahulu!', 'warning');
+                if (showNotification) showToast('Masukkan Project URL dan Anon Key Supabase lalu klik Simpan & Hubungkan Cloud!', 'warning');
                 return;
             }
             try {
@@ -1268,8 +1252,8 @@
                 if (showNotification) showToast('Data berhasil dikirim ke Cloud Supabase!');
             } catch (err) {
                 console.error('Push error:', err);
-                updateCloudStatusUI('error', 'Tabel piket_store belum siap');
-                if (showNotification) showToast('Gagal mengirim ke Cloud: ' + (err.message || 'Periksa pengaturan Supabase'), 'error');
+                updateCloudStatusUI('error', 'Gagal Sync ke piket_store');
+                if (showNotification) showToast('Gagal mengirim ke Cloud: ' + (err.message || 'Periksa tabel SQL & Anon Key'), 'error');
             }
         }
 
@@ -1299,7 +1283,6 @@
                     updateCloudStatusUI('connected', 'Cloud Real-Time Aktif');
                     if (showNotification) showToast('Data terbaru berhasil diambil dari Cloud!');
                 } else {
-                    // Database cloud masih kosong, unggah data awal dari perangkat ini
                     await pushToSupabase(false);
                     updateCloudStatusUI('connected', 'Cloud Siap & Terisi');
                     if (showNotification) showToast('Database Cloud diinisialisasi dengan data aplikasi ini!');
@@ -1307,7 +1290,7 @@
             } catch (err) {
                 console.error('Pull error:', err);
                 updateCloudStatusUI('error', 'Gagal Membaca Cloud');
-                if (showNotification) showToast('Gagal mengambil data Cloud: ' + (err.message || 'Periksa tabel SQL'), 'error');
+                if (showNotification) showToast('Gagal mengambil data Cloud: ' + (err.message || 'Periksa tabel SQL & Anon Key'), 'error');
             }
         }
 
@@ -1315,11 +1298,13 @@
             const url = document.getElementById('set-sb-url').value.trim();
             const key = document.getElementById('set-sb-key').value.trim();
             if (!url || !key) {
-                return showToast('Isi Project URL dan Anon Public Key Supabase!', 'error');
+                return showToast('Isi Project URL dan Anon Public Key Supabase terlebih dahulu!', 'error');
             }
             localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify({ url, key }));
             await initSupabaseCloud(true);
-            showToast('Konfigurasi Supabase disimpan!');
+            if (supabaseClient) {
+                await pushToSupabase(true);
+            }
         }
 
         function pushLocalToCloudForce() {
@@ -1336,12 +1321,13 @@
         }
 
         function copyShareLinkWithCloud() {
-            const cfg = getCloudConfig();
-            if (!cfg) {
+            const url = document.getElementById('set-sb-url')?.value.trim() || getCloudConfig()?.url || '';
+            const key = document.getElementById('set-sb-key')?.value.trim() || getCloudConfig()?.key || '';
+            if (!url || !key) {
                 return showToast('Hubungkan Supabase terlebih dahulu sebelum menyalin link otomatis!', 'warning');
             }
             const baseUrl = window.location.origin + window.location.pathname;
-            const shareUrl = `${baseUrl}?sb_url=${encodeURIComponent(cfg.url)}&sb_key=${encodeURIComponent(cfg.key)}`;
+            const shareUrl = `${baseUrl}?sb_url=${encodeURIComponent(url)}&sb_key=${encodeURIComponent(key)}`;
             navigator.clipboard.writeText(shareUrl).then(() => {
                 showToast('Link otomatis terhubung Cloud disalin! Tinggal kirim ke WhatsApp guru.');
             }).catch(() => {
@@ -1420,7 +1406,6 @@
             });
         }
 
-        // --- 2. UTILITAS TANGGAL & UI ---
         function getDayName(dateStr) {
             const d = new Date(dateStr + 'T00:00:00');
             return HARI_INDONESIA[d.getDay()];
@@ -1428,19 +1413,12 @@
 
         function formatIndoDate(dateStr) {
             const d = new Date(dateStr + 'T00:00:00');
-            const dayName = HARI_INDONESIA[d.getDay()];
-            const dateNum = d.getDate();
-            const monthName = BULAN_INDONESIA[d.getMonth()];
-            const year = d.getFullYear();
-            return `${dayName}, ${dateNum} ${monthName} ${year}`;
+            return `${HARI_INDONESIA[d.getDay()]}, ${d.getDate()} ${BULAN_INDONESIA[d.getMonth()]} ${d.getFullYear()}`;
         }
 
         function formatIndoDateNoDay(dateStr) {
             const d = new Date(dateStr + 'T00:00:00');
-            const dateNum = d.getDate();
-            const monthName = BULAN_INDONESIA[d.getMonth()];
-            const year = d.getFullYear();
-            return `${dateNum} ${monthName} ${year}`;
+            return `${d.getDate()} ${BULAN_INDONESIA[d.getMonth()]} ${d.getFullYear()}`;
         }
 
         function onGlobalDateChange(newDate) {
@@ -1454,10 +1432,8 @@
         }
 
         function toggleSidebar() {
-            const sidebar = document.getElementById('sidebar');
-            const overlay = document.getElementById('sidebar-overlay');
-            sidebar.classList.toggle('-translate-x-full');
-            overlay.classList.toggle('hidden');
+            document.getElementById('sidebar').classList.toggle('-translate-x-full');
+            document.getElementById('sidebar-overlay').classList.toggle('hidden');
         }
 
         function showToast(message, type = 'success') {
@@ -1503,7 +1479,6 @@
             modal.classList.remove('flex');
         }
 
-        // --- 3. NAVIGASI & HAK AKSES (DENGAN VERIFIKASI PIN) ---
         function openLoginModal(isInitial = false) {
             const body = `
                 <div class="space-y-4">
@@ -1572,13 +1547,9 @@
         }
 
         function applyRolePermissions() {
-            const adminElements = document.querySelectorAll('.admin-only');
-            adminElements.forEach(el => {
-                if (currentRole === 'ADMIN') {
-                    el.classList.remove('hidden');
-                } else {
-                    el.classList.add('hidden');
-                }
+            document.querySelectorAll('.admin-only').forEach(el => {
+                if (currentRole === 'ADMIN') el.classList.remove('hidden');
+                else el.classList.add('hidden');
             });
         }
 
@@ -1613,14 +1584,11 @@
 
             if (window.innerWidth < 1024) {
                 const sidebar = document.getElementById('sidebar');
-                if (!sidebar.classList.contains('-translate-x-full')) {
-                    toggleSidebar();
-                }
+                if (!sidebar.classList.contains('-translate-x-full')) toggleSidebar();
             }
             refreshAllViews();
         }
 
-        // --- 4. LOGIKA DATA GURU PIKET (4 PERSONEL) ---
         function getDutyTeacherIds(duty) {
             if (!duty) return [];
             if (Array.isArray(duty.guruIds)) return duty.guruIds;
@@ -1660,10 +1628,7 @@
 
         function savePiketDuty(e) {
             e.preventDefault();
-            if (currentRole === 'KEPSEK') {
-                showToast('Mode Kepala Sekolah hanya dapat melihat data (Read-Only).', 'warning');
-                return;
-            }
+            if (currentRole === 'KEPSEK') return showToast('Mode Kepala Sekolah hanya dapat melihat data (Read-Only).', 'warning');
             const date = document.getElementById('piket-date').value;
             const guruIds = [
                 document.getElementById('piket-guru-1').value,
@@ -1675,10 +1640,7 @@
             const end = document.getElementById('piket-end').value;
             const notes = document.getElementById('piket-notes').value.trim();
 
-            if (!guruIds[0]) {
-                showToast('Pilih minimal Petugas Piket 1 terlebih dahulu!', 'error');
-                return;
-            }
+            if (!guruIds[0]) return showToast('Pilih minimal Petugas Piket 1 terlebih dahulu!', 'error');
 
             const isUpdate = !!db.piketDuties[date];
             db.piketDuties[date] = { date, guruIds, start, end, notes };
@@ -1687,7 +1649,7 @@
             document.getElementById('lap-filter-date').value = date;
 
             saveDatabase();
-            addLog(isUpdate ? 'Update Data Piket' : 'Simpan Data Piket', `Tanggal ${date} (${guruIds.filter(Boolean).length} petugas)`);
+            addLog(isUpdate ? 'Update Data Piket' : 'Simpan Data Piket', `Tanggal ${date}`);
             showToast(isUpdate ? 'Data 4 guru piket berhasil diperbarui!' : 'Data 4 guru piket berhasil disimpan!');
             refreshAllViews();
         }
@@ -1744,11 +1706,8 @@
             refreshAllViews();
         }
 
-        // --- 5. LOGIKA KEHADIRAN GURU ---
         function ensureTeacherAttendanceDate(dateStr) {
-            if (!db.teacherAttendance[dateStr]) {
-                db.teacherAttendance[dateStr] = {};
-            }
+            if (!db.teacherAttendance[dateStr]) db.teacherAttendance[dateStr] = {};
         }
 
         function renderTeacherAttendance() {
@@ -1808,20 +1767,12 @@
             const nowTime = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
             const prev = db.teacherAttendance[activeDate][guruId] || { keterangan: '' };
 
-            if (!status) {
-                delete db.teacherAttendance[activeDate][guruId];
-            } else {
-                db.teacherAttendance[activeDate][guruId] = {
-                    status,
-                    keterangan: prev.keterangan,
-                    waktu: nowTime
-                };
-            }
+            if (!status) delete db.teacherAttendance[activeDate][guruId];
+            else db.teacherAttendance[activeDate][guruId] = { status, keterangan: prev.keterangan, waktu: nowTime };
 
             const teacher = db.teachers.find(t => t.id === guruId);
             saveDatabase();
             addLog('Presensi Guru', `${teacher?.nama} -> ${status || 'Dikosongkan'} (${activeDate})`);
-            
             syncAbsentHandling(true);
             refreshAllViews();
         }
@@ -1849,18 +1800,15 @@
                 }
             });
             saveDatabase();
-            addLog('Presensi Massal Guru', `Set hadir otomatis untuk guru yang belum terisi (${activeDate})`);
+            addLog('Presensi Massal Guru', `Set hadir otomatis (${activeDate})`);
             showToast('Seluruh guru yang belum terisi diset Hadir!');
             refreshAllViews();
         }
 
-        // --- 6. LOGIKA PENANGANAN GURU TIDAK HADIR ---
         function syncAbsentHandling(notifyUser = false) {
             const dayName = getDayName(activeDate);
             const dayAttendance = db.teacherAttendance[activeDate] || {};
-            if (!db.absentHandling[activeDate]) {
-                db.absentHandling[activeDate] = [];
-            }
+            if (!db.absentHandling[activeDate]) db.absentHandling[activeDate] = [];
 
             const existingList = db.absentHandling[activeDate];
             const newList = [];
@@ -1870,7 +1818,6 @@
                 const att = dayAttendance[guruId];
                 if (['Sakit', 'Izin', 'Alpha'].includes(att.status)) {
                     const teacherSchedules = db.schedules.filter(s => s.hari === dayName && s.guruId === guruId);
-                    
                     teacherSchedules.forEach(sch => {
                         const existing = existingList.find(item => item.scheduleId === sch.id && item.guruId === guruId);
                         if (existing) {
@@ -1884,7 +1831,7 @@
                             newList.push({
                                 id: 'H_' + sch.id + '_' + Date.now() + Math.random().toString(36).substr(2, 4),
                                 scheduleId: sch.id,
-                                guruId: guruId,
+                                guruId,
                                 statusGuru: att.status,
                                 kelas: sch.kelas,
                                 mapel: sch.mapel,
@@ -1999,7 +1946,6 @@
             refreshAllViews();
         }
 
-        // --- 7. LOGIKA JADWAL PELAJARAN ---
         function populateClassSelects() {
             const kelasFilter = document.getElementById('filter-jadwal-kelas');
             const siswaKelasSel = document.getElementById('siswa-kelas-selector');
@@ -2047,7 +1993,6 @@
         function openScheduleModal(editId = null) {
             if (currentRole !== 'ADMIN') return showToast('Hanya Administrator yang dapat mengubah jadwal.', 'warning');
             const item = editId ? db.schedules.find(s => s.id === editId) : { hari: 'Senin', jamKe: '1-2', mulai: '07:00', selesai: '08:20', kelas: db.classes[0], mapel: '', guruId: db.teachers[0]?.id };
-            
             const body = `
                 <div class="space-y-3">
                     <div class="grid grid-cols-2 gap-3">
@@ -2132,7 +2077,6 @@
             refreshAllViews();
         }
 
-        // --- 8. LOGIKA KEHADIRAN SISWA & IMPORT EXCEL ---
         function renderStudentAttendance() {
             const kelas = document.getElementById('siswa-kelas-selector').value || db.classes[0];
             if (!db.studentAttendance[activeDate]) db.studentAttendance[activeDate] = {};
@@ -2266,9 +2210,7 @@
             if (currentRole === 'KEPSEK') return showToast('Akses ditolak untuk mode Kepala Sekolah.', 'warning');
             const kelas = document.getElementById('siswa-kelas-selector').value;
             const count = db.students.filter(s => s.kelas === kelas).length;
-            if (count === 0) {
-                return showToast(`Tidak ada data siswa di kelas ${kelas} untuk dihapus.`, 'warning');
-            }
+            if (count === 0) return showToast(`Tidak ada data siswa di kelas ${kelas} untuk dihapus.`, 'warning');
             openModal(
                 'Hapus Seluruh Siswa Per Kelas',
                 `<p>Apakah Anda yakin ingin menghapus <b>semua (${count} orang)</b> data siswa di kelas <b>${kelas}</b>?</p>
@@ -2282,9 +2224,7 @@
             const removedCount = db.students.filter(s => s.kelas === kelas).length;
             db.students = db.students.filter(s => s.kelas !== kelas);
             Object.keys(db.studentAttendance).forEach(dateKey => {
-                if (db.studentAttendance[dateKey][kelas]) {
-                    delete db.studentAttendance[dateKey][kelas];
-                }
+                if (db.studentAttendance[dateKey][kelas]) delete db.studentAttendance[dateKey][kelas];
             });
 
             saveDatabase();
@@ -2327,9 +2267,7 @@
                         const kelas = String(row['Kelas'] || row['kelas'] || '').trim().toUpperCase();
 
                         if (nama && kelas) {
-                            if (!db.classes.includes(kelas)) {
-                                db.classes.push(kelas);
-                            }
+                            if (!db.classes.includes(kelas)) db.classes.push(kelas);
                             const exists = nisn && db.students.some(s => s.nisn === nisn);
                             if (!exists) {
                                 db.students.push({
@@ -2357,7 +2295,6 @@
             reader.readAsArrayBuffer(file);
         }
 
-        // --- 9. DASHBOARD UTAMA & STATISTIK ---
         function computeDailyStats(dateStr) {
             const totalTeachers = db.teachers.length;
             const tAtt = db.teacherAttendance[dateStr] || {};
@@ -2474,39 +2411,22 @@
                 data: {
                     labels: ['Hadir', 'Sakit', 'Izin', 'Alpha'],
                     datasets: [
-                        {
-                            label: 'Guru',
-                            data: [stats.gHadir, stats.gSakit, stats.gIzin, stats.gAlpha],
-                            backgroundColor: '#1e3a8a',
-                            borderRadius: 6
-                        },
-                        {
-                            label: 'Siswa',
-                            data: [stats.sHadir, stats.sSakit, stats.sIzin, stats.sAlpha],
-                            backgroundColor: '#0ea5e9',
-                            borderRadius: 6
-                        }
+                        { label: 'Guru', data: [stats.gHadir, stats.gSakit, stats.gIzin, stats.gAlpha], backgroundColor: '#1e3a8a', borderRadius: 6 },
+                        { label: 'Siswa', data: [stats.sHadir, stats.sSakit, stats.sIzin, stats.sAlpha], backgroundColor: '#0ea5e9', borderRadius: 6 }
                     ]
                 },
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
-                    plugins: {
-                        legend: { position: 'top', labels: { font: { family: 'Inter', size: 12 } } }
-                    },
-                    scales: {
-                        y: { beginAtZero: true, ticks: { precision: 0 } }
-                    }
+                    plugins: { legend: { position: 'top', labels: { font: { family: 'Inter', size: 12 } } } },
+                    scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
                 }
             });
         }
 
-        // --- 10. LAPORAN HARIAN & EKSPOR EXCEL ---
         function onReportFilterChange() {
             const val = document.getElementById('lap-filter-date').value;
-            if (val) {
-                onGlobalDateChange(val);
-            }
+            if (val) onGlobalDateChange(val);
         }
 
         function renderDailyReport() {
@@ -2649,7 +2569,6 @@
             showToast('Laporan berhasil diekspor ke file Excel!');
         }
 
-        // --- 11. MONITORING KEPALA SEKOLAH ---
         function setMonitoringPeriod(period) {
             monPeriod = period;
             document.querySelectorAll('.mon-period-btn').forEach(btn => {
@@ -2683,8 +2602,7 @@
                 });
             });
 
-            const pctGuru = totalTeacherSlots > 0 ? ((totalTeacherPresent / totalTeacherSlots) * 100).toFixed(1) + '%' : '100%';
-            document.getElementById('mon-kpi-guru').innerText = pctGuru;
+            document.getElementById('mon-kpi-guru').innerText = totalTeacherSlots > 0 ? ((totalTeacherPresent / totalTeacherSlots) * 100).toFixed(1) + '%' : '100%';
 
             let totalTickets = 0, solvedTickets = 0;
             const classEmptyCount = {};
@@ -2695,8 +2613,7 @@
                     classEmptyCount[tk.kelas] = (classEmptyCount[tk.kelas] || 0) + 1;
                 });
             });
-            const pctTugas = totalTickets > 0 ? ((solvedTickets / totalTickets) * 100).toFixed(0) + '%' : '100%';
-            document.getElementById('mon-kpi-tugas').innerText = pctTugas;
+            document.getElementById('mon-kpi-tugas').innerText = totalTickets > 0 ? ((solvedTickets / totalTickets) * 100).toFixed(0) + '%' : '100%';
 
             const absenList = Object.values(teacherAbsenMap)
                 .map(x => ({ ...x, total: x.s + x.i + x.a }))
@@ -2731,24 +2648,9 @@
             if (monChartInstance) monChartInstance.destroy();
 
             const periodConfigs = {
-                mingguan: {
-                    title: 'Tren Kehadiran Guru & Siswa (Periode Mingguan)',
-                    labels: ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'],
-                    guruData: [96, 98, 95, 97, 96, 98],
-                    siswaData: [98, 97, 99, 98, 97, 98]
-                },
-                bulanan: {
-                    title: 'Tren Kehadiran Guru & Siswa (Periode Bulanan)',
-                    labels: ['Minggu 1', 'Minggu 2', 'Minggu 3', 'Minggu 4'],
-                    guruData: [97.2, 96.4, 98.0, 96.8],
-                    siswaData: [98.5, 98.1, 98.4, 97.9]
-                },
-                semester: {
-                    title: 'Tren Kehadiran Guru & Siswa (Periode Semester)',
-                    labels: ['Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'],
-                    guruData: [98.1, 97.5, 96.8, 97.2, 96.5, 98.0],
-                    siswaData: [98.8, 98.4, 98.0, 98.2, 97.9, 98.6]
-                }
+                mingguan: { title: 'Tren Kehadiran Guru & Siswa (Periode Mingguan)', labels: ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'], guruData: [96, 98, 95, 97, 96, 98], siswaData: [98, 97, 99, 98, 97, 98] },
+                bulanan: { title: 'Tren Kehadiran Guru & Siswa (Periode Bulanan)', labels: ['Minggu 1', 'Minggu 2', 'Minggu 3', 'Minggu 4'], guruData: [97.2, 96.4, 98.0, 96.8], siswaData: [98.5, 98.1, 98.4, 97.9] },
+                semester: { title: 'Tren Kehadiran Guru & Siswa (Periode Semester)', labels: ['Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'], guruData: [98.1, 97.5, 96.8, 97.2, 96.5, 98.0], siswaData: [98.8, 98.4, 98.0, 98.2, 97.9, 98.6] }
             };
 
             const cfg = periodConfigs[monPeriod] || periodConfigs.mingguan;
@@ -2759,35 +2661,14 @@
                 data: {
                     labels: cfg.labels,
                     datasets: [
-                        {
-                            label: '% Kehadiran Guru',
-                            data: cfg.guruData,
-                            borderColor: '#1e3a8a',
-                            backgroundColor: 'rgba(30, 58, 138, 0.1)',
-                            tension: 0.35,
-                            fill: true
-                        },
-                        {
-                            label: '% Kehadiran Siswa',
-                            data: cfg.siswaData,
-                            borderColor: '#0ea5e9',
-                            backgroundColor: 'rgba(14, 165, 233, 0.1)',
-                            tension: 0.35,
-                            fill: true
-                        }
+                        { label: '% Kehadiran Guru', data: cfg.guruData, borderColor: '#1e3a8a', backgroundColor: 'rgba(30, 58, 138, 0.1)', tension: 0.35, fill: true },
+                        { label: '% Kehadiran Siswa', data: cfg.siswaData, borderColor: '#0ea5e9', backgroundColor: 'rgba(14, 165, 233, 0.1)', tension: 0.35, fill: true }
                     ]
                 },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    scales: {
-                        y: { min: 80, max: 100 }
-                    }
-                }
+                options: { responsive: true, maintainAspectRatio: false, scales: { y: { min: 80, max: 100 } } }
             });
         }
 
-        // --- 12. MASTER DATA GURU, BRANDING (LOGO & TP), & LOG AKTIVITAS ---
         function applySchoolBranding() {
             const tpText = db.branding?.tp || 'TP 2026/2027';
             const logoData = db.branding?.logoData || '';
@@ -2862,6 +2743,14 @@
                     </td>
                 </tr>
             `).join('');
+
+            const cfg = getCloudConfig();
+            const urlInput = document.getElementById('set-sb-url');
+            const keyInput = document.getElementById('set-sb-key');
+            if (cfg) {
+                if (urlInput && document.activeElement !== urlInput) urlInput.value = cfg.url || '';
+                if (keyInput && document.activeElement !== keyInput) keyInput.value = cfg.key || '';
+            }
 
             document.getElementById('set-school-tp').value = db.branding?.tp || 'TP 2026/2027';
             if (db.branding?.logoData && !db.branding.logoData.startsWith('data:')) {
@@ -2960,15 +2849,9 @@
             const pinAdmin = document.getElementById('set-pin-admin').value.trim();
             const pinKepsek = document.getElementById('set-pin-kepsek').value.trim();
 
-            if (!pinPiket || !pinAdmin || !pinKepsek) {
-                return showToast('Semua kolom PIN tidak boleh kosong!', 'error');
-            }
+            if (!pinPiket || !pinAdmin || !pinKepsek) return showToast('Semua kolom PIN tidak boleh kosong!', 'error');
 
-            db.pins = {
-                GURU_PIKET: pinPiket,
-                ADMIN: pinAdmin,
-                KEPSEK: pinKepsek
-            };
+            db.pins = { GURU_PIKET: pinPiket, ADMIN: pinAdmin, KEPSEK: pinKepsek };
             saveDatabase();
             addLog('Update Keamanan PIN', 'Administrator memperbarui PIN akses pengguna');
             showToast('PIN keamanan seluruh akun berhasil diperbarui!');
@@ -2995,7 +2878,6 @@
             showToast('Database berhasil di-reset ke data awal!', 'info');
         }
 
-        // --- 13. REFRESH GLOBAL & INISIALISASI ---
         function refreshAllViews() {
             applySchoolBranding();
             loadPiketFormForActiveDate();
@@ -3022,11 +2904,8 @@
             syncAbsentHandling(false);
             refreshAllViews();
 
-            // Hubungkan otomatis ke Supabase jika sudah dikonfigurasi
             await initSupabaseCloud(true);
         };
     </script>
 </body>
 </html>
-https://ldojsuaibajvknpraexl.supabase.co
-eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imxkb2pzdWFpYmFqdmtucHJhZXhsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4ODk5OTMsImV4cCI6MjExMTQ2NTk5M30.BJdklv8dsdhBXXQjaLxGcEaa5DlTcvVpDZwu4kqWZ5E
