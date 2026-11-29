@@ -523,9 +523,12 @@
 
                             <div class="flex flex-wrap items-center gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
                                 <div class="text-xs text-slate-600 mr-2">
-                                    <p class="font-bold text-slate-800">Impor Data Siswa (Excel)</p>
-                                    <p class="text-[11px]">Kolom: Nama, NISN, Kelas</p>
+                                    <p class="font-bold text-slate-800">Data Siswa (Excel / Manual)</p>
+                                    <p class="text-[11px]">1 Template untuk semua kelas</p>
                                 </div>
+                                <button onclick="openAddStudentModal()" class="bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition">
+                                    <i class="fa-solid fa-user-plus mr-1"></i> Tambah Siswa
+                                </button>
                                 <button onclick="downloadStudentTemplate()" class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-semibold px-3 py-1.5 rounded-lg transition">
                                     <i class="fa-solid fa-download mr-1"></i> Template
                                 </button>
@@ -2235,17 +2238,83 @@
         }
 
         function downloadStudentTemplate() {
+            const selectedClass = document.getElementById('siswa-kelas-selector')?.value || 'VII A';
             const wsData = [
                 ['Nama Siswa', 'NISN', 'Kelas'],
-                ['Rizky Maulana', '0139988771', 'VII A'],
-                ['Salsa Nabila', '0139988772', 'VII A'],
-                ['Bima Sakti', '0139988773', 'VII B']
+                ['Contoh Siswa 1', '0130000001', selectedClass],
+                ['Contoh Siswa 2', '0130000002', 'VII B'],
+                ['Contoh Siswa 3', '0120000003', 'VIII A']
             ];
             const wb = XLSX.utils.book_new();
             const ws = XLSX.utils.aoa_to_sheet(wsData);
             XLSX.utils.book_append_sheet(wb, ws, 'Template_Siswa');
             XLSX.writeFile(wb, 'Template_Data_Siswa_SMPN3Wates.xlsx');
-            showToast('Template Excel berhasil diunduh!');
+            showToast('Template Excel (berlaku untuk semua kelas) berhasil diunduh!');
+        }
+
+        function normalizeClassName(rawClass) {
+            return String(rawClass || '')
+                .replace(/^kelas\s+/i, '')
+                .trim()
+                .replace(/\s+/g, ' ')
+                .toUpperCase();
+        }
+
+        function openAddStudentModal() {
+            if (currentRole === 'KEPSEK') return showToast('Akses ditolak untuk mode Kepala Sekolah.', 'warning');
+            const currentKelas = document.getElementById('siswa-kelas-selector')?.value || 'VII A';
+            const body = `
+                <div class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-semibold mb-1">Nama Lengkap Siswa</label>
+                        <input type="text" id="m-siswa-nama" placeholder="Contoh: Siti Rahmawati" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold mb-1">NIS / NISN (Opsional)</label>
+                        <input type="text" id="m-siswa-nisn" placeholder="0134567890" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold mb-1">Kelas (Bisa ketik kelas baru, misal: VII E)</label>
+                        <input type="text" id="m-siswa-kelas" list="list-kelas-opsi" value="${currentKelas}" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold uppercase">
+                        <datalist id="list-kelas-opsi">
+                            ${db.classes.map(c => `<option value="${c}">`).join('')}
+                        </datalist>
+                    </div>
+                </div>
+            `;
+            const footer = `
+                <button onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold">Batal</button>
+                <button onclick="saveManualStudent()" class="px-4 py-2 rounded-xl bg-blue-900 text-white text-xs font-semibold">Simpan Siswa</button>
+            `;
+            openModal('Tambah Data Siswa', body, footer);
+        }
+
+        function saveManualStudent() {
+            const nama = (document.getElementById('m-siswa-nama')?.value || '').trim();
+            const nisn = (document.getElementById('m-siswa-nisn')?.value || '').trim();
+            const kelas = normalizeClassName(document.getElementById('m-siswa-kelas')?.value || '');
+            if (!nama || !kelas) return showToast('Nama siswa dan kelas wajib diisi!', 'error');
+
+            if (!db.classes.includes(kelas)) {
+                db.classes.push(kelas);
+                db.classes.sort();
+            }
+
+            db.students.push({
+                id: 'S_MAN_' + Date.now(),
+                nama,
+                nisn,
+                kelas
+            });
+
+            saveDatabase();
+            populateClassSelects();
+            const sel = document.getElementById('siswa-kelas-selector');
+            if (sel) sel.value = kelas;
+            addLog('Tambah Siswa Manual', `${nama} (Kelas ${kelas})`);
+            closeModal();
+            showToast(`Siswa ${nama} berhasil ditambahkan ke kelas ${kelas}!`);
+            refreshAllViews();
         }
 
         function handleImportStudentsExcel(event) {
@@ -2258,33 +2327,74 @@
                     const data = new Uint8Array(e.target.result);
                     const workbook = XLSX.read(data, { type: 'array' });
                     const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
-                    const rows = XLSX.utils.sheet_to_json(firstSheet);
+                    const rows = XLSX.utils.sheet_to_json(firstSheet, { defval: '' });
 
                     let importedCount = 0;
+                    let skippedDuplicate = 0;
+                    const importedClasses = new Set();
+
                     rows.forEach((row, idx) => {
-                        const nama = row['Nama Siswa'] || row['Nama'] || row['nama'];
-                        const nisn = String(row['NISN'] || row['NIS'] || row['nisn'] || '');
-                        const kelas = String(row['Kelas'] || row['kelas'] || '').trim().toUpperCase();
+                        const normalizedRow = {};
+                        Object.keys(row).forEach(k => {
+                            normalizedRow[String(k).trim().toLowerCase()] = row[k];
+                        });
+
+                        const namaRaw = normalizedRow['nama siswa'] || normalizedRow['nama'] || normalizedRow['nama lengkap'] || '';
+                        const nisnRaw = normalizedRow['nisn'] || normalizedRow['nis'] || normalizedRow['nis / nisn'] || '';
+                        const kelasRaw = normalizedRow['kelas'] || normalizedRow['rombel'] || '';
+
+                        const nama = String(namaRaw).trim();
+                        const nisn = String(nisnRaw).trim();
+                        const kelas = normalizeClassName(kelasRaw);
 
                         if (nama && kelas) {
-                            if (!db.classes.includes(kelas)) db.classes.push(kelas);
-                            const exists = nisn && db.students.some(s => s.nisn === nisn);
-                            if (!exists) {
+                            if (!db.classes.includes(kelas)) {
+                                db.classes.push(kelas);
+                                db.classes.sort();
+                            }
+
+                            const isDuplicate = db.students.some(s =>
+                                normalizeClassName(s.kelas) === kelas &&
+                                (
+                                    (nisn && String(s.nisn || '').trim() === nisn) ||
+                                    String(s.nama || '').trim().toLowerCase() === nama.toLowerCase()
+                                )
+                            );
+
+                            if (!isDuplicate) {
                                 db.students.push({
-                                    id: 'S_IMP_' + Date.now() + '_' + idx,
-                                    nama: String(nama).trim(),
+                                    id: 'S_IMP_' + Date.now() + '_' + idx + '_' + Math.random().toString(36).slice(2, 5),
+                                    nama,
                                     nisn,
                                     kelas
                                 });
                                 importedCount++;
+                                importedClasses.add(kelas);
+                            } else {
+                                skippedDuplicate++;
                             }
                         }
                     });
 
                     saveDatabase();
                     populateClassSelects();
-                    addLog('Impor Excel Siswa', `Berhasil mengimpor ${importedCount} data siswa baru`);
-                    showToast(`Berhasil mengimpor ${importedCount} data siswa dari Excel!`);
+
+                    if (importedClasses.size > 0) {
+                        const firstImportedClass = Array.from(importedClasses)[0];
+                        const sel = document.getElementById('siswa-kelas-selector');
+                        if (sel && db.classes.includes(firstImportedClass)) {
+                            sel.value = firstImportedClass;
+                        }
+                    }
+
+                    addLog('Impor Excel Siswa', `Berhasil mengimpor ${importedCount} siswa (${Array.from(importedClasses).join(', ') || '-'})`);
+                    if (importedCount > 0) {
+                        showToast(`Berhasil mengimpor ${importedCount} siswa ke kelas: ${Array.from(importedClasses).join(', ')}!`);
+                    } else if (skippedDuplicate > 0) {
+                        showToast(`Tidak ada siswa baru diimpor (${skippedDuplicate} data sudah ada di kelas tujuan).`, 'warning');
+                    } else {
+                        showToast('Pastikan kolom Excel memiliki judul Nama Siswa, NISN, dan Kelas.', 'warning');
+                    }
                     refreshAllViews();
                 } catch (err) {
                     console.error(err);
