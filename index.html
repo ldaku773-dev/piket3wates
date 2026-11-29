@@ -552,14 +552,16 @@
                     </div>
 
                     <div id="printable-report" class="bg-white rounded-2xl border border-slate-200 shadow-xs p-6 sm:p-10 print-area space-y-6">
-                        <div class="flex items-center justify-between border-b-4 border-double border-slate-800 pb-4 gap-4">
-                            <div class="w-16 h-16 shrink-0 flex items-center justify-center" id="report-logo-box"></div>
-                            <div class="text-center flex-1">
-                                <p class="text-xs font-bold uppercase tracking-widest text-slate-600">Pemerintah Kabupaten Kulon Progo • Dinas Pendidikan Pemuda dan Olahraga</p>
-                                <h2 class="text-xl font-extrabold uppercase tracking-wide text-slate-900 mt-0.5">SMP NEGERI 3 WATES</h2>
-                                <p class="text-xs text-slate-600">Alamat: Jl. Wates – Purworejo, Kulon Progo, Daerah Istimewa Yogyakarta</p>
+                        <div id="report-letterhead-container">
+                            <div class="flex items-center justify-between border-b-4 border-double border-slate-800 pb-4 gap-4">
+                                <div class="w-16 h-16 shrink-0 flex items-center justify-center" id="report-logo-box"></div>
+                                <div class="text-center flex-1">
+                                    <p class="text-xs font-bold uppercase tracking-widest text-slate-600">Pemerintah Kabupaten Kulon Progo • Dinas Pendidikan Pemuda dan Olahraga</p>
+                                    <h2 class="text-xl font-extrabold uppercase tracking-wide text-slate-900 mt-0.5">SMP NEGERI 3 WATES</h2>
+                                    <p class="text-xs text-slate-600">Alamat: Jl. Wates – Purworejo, Kulon Progo, Daerah Istimewa Yogyakarta</p>
+                                </div>
+                                <div class="w-16 shrink-0 hidden sm:block"></div>
                             </div>
-                            <div class="w-16 shrink-0 hidden sm:block"></div>
                         </div>
 
                         <div class="text-center">
@@ -684,8 +686,8 @@
                         <!-- Pengaturan Identitas & Logo Sekolah -->
                         <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-6 space-y-4">
                             <div>
-                                <h3 class="font-bold text-base text-blue-950">Pengaturan Logo & Tahun Pelajaran</h3>
-                                <p class="text-xs text-slate-500">Ubah logo sekolah di pojok kiri atas dan keterangan Tahun Pelajaran secara manual.</p>
+                                <h3 class="font-bold text-base text-blue-950">Pengaturan Logo, Kop Surat & Tahun Pelajaran</h3>
+                                <p class="text-xs text-slate-500">Ubah logo sekolah, gambar kop surat untuk laporan harian piket, dan Tahun Pelajaran secara manual.</p>
                             </div>
                             <div class="space-y-3 text-xs">
                                 <div>
@@ -696,15 +698,24 @@
                                     <label class="block font-bold text-slate-700 mb-1">Unggah File Logo Sekolah (PNG / JPG / SVG)</label>
                                     <div class="flex items-center gap-3">
                                         <input type="file" id="cfg-logo-file" accept="image/*" onchange="handleLogoUpload(event)" class="text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-blue-50 file:text-blue-900 hover:file:bg-blue-100">
-                                        <button onclick="resetSchoolLogo()" class="text-rose-600 hover:underline font-semibold shrink-0">Reset Logo</button>
+                                        <button type="button" onclick="resetSchoolLogo()" class="text-rose-600 hover:underline font-semibold shrink-0">Reset Logo</button>
                                     </div>
                                 </div>
                                 <div>
                                     <label class="block font-bold text-slate-700 mb-1">Atau Tempel URL Gambar Logo (Opsional)</label>
                                     <input type="text" id="cfg-logo-url" placeholder="https://..." class="w-full rounded-xl border border-slate-300 px-3 py-2">
                                 </div>
+                                <div class="pt-1 border-t border-slate-100">
+                                    <label class="block font-bold text-slate-700 mb-1">Unggah Gambar Kop Surat Resmi (Untuk Laporan Harian Piket)</label>
+                                    <div class="flex items-center gap-3">
+                                        <input type="file" id="cfg-kop-file" accept="image/*" onchange="handleKopSuratUpload(event)" class="text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-sky-50 file:text-sky-900 hover:file:bg-sky-100">
+                                        <button type="button" onclick="resetKopSurat()" class="text-rose-600 hover:underline font-semibold shrink-0">Reset Kop</button>
+                                    </div>
+                                    <p class="text-[11px] text-slate-400 mt-1">Disarankan gambar kop surat memanjang horizontal (PNG/JPG). Jika kosong, laporan menggunakan kop teks standar.</p>
+                                    <div id="cfg-kop-preview" class="mt-2 hidden rounded-xl border border-slate-200 p-2 bg-slate-50"></div>
+                                </div>
                                 <button onclick="saveBrandingSettings()" class="px-4 py-2 rounded-xl bg-blue-950 hover:bg-blue-900 text-white font-bold transition">
-                                    <i class="fa-solid fa-floppy-disk mr-1"></i>Simpan Logo & Tahun Pelajaran
+                                    <i class="fa-solid fa-floppy-disk mr-1"></i>Simpan Logo, Kop & Tahun Pelajaran
                                 </button>
                             </div>
 
@@ -811,15 +822,50 @@
         function renderBrandElements() {
             const tpText = (db.branding && db.branding.tp) ? db.branding.tp : 'TP 2026/2027';
             const logoData = (db.branding && db.branding.logoData) ? db.branding.logoData : '';
+            const kopData = (db.branding && db.branding.kopData) ? db.branding.kopData : '';
 
             const logoHTML = logoData
                 ? `<img src="${logoData}" alt="Logo SMPN 3 Wates" class="w-full h-full object-contain">`
                 : getDefaultSchoolLogoSVG();
 
-            ['sidebar-logo-box', 'mobile-logo-box', 'report-logo-box'].forEach(id => {
+            ['sidebar-logo-box', 'mobile-logo-box'].forEach(id => {
                 const el = document.getElementById(id);
                 if (el) el.innerHTML = logoHTML;
             });
+
+            const letterheadContainer = document.getElementById('report-letterhead-container');
+            if (letterheadContainer) {
+                if (kopData) {
+                    letterheadContainer.innerHTML = `
+                        <div class="w-full">
+                            <img src="${kopData}" alt="Kop Surat SMP Negeri 3 Wates" class="w-full max-h-40 object-contain mx-auto">
+                        </div>
+                    `;
+                } else {
+                    letterheadContainer.innerHTML = `
+                        <div class="flex items-center justify-between border-b-4 border-double border-slate-800 pb-4 gap-4">
+                            <div class="w-16 h-16 shrink-0 flex items-center justify-center" id="report-logo-box">${logoHTML}</div>
+                            <div class="text-center flex-1">
+                                <p class="text-xs font-bold uppercase tracking-widest text-slate-600">Pemerintah Kabupaten Kulon Progo • Dinas Pendidikan Pemuda dan Olahraga</p>
+                                <h2 class="text-xl font-extrabold uppercase tracking-wide text-slate-900 mt-0.5">SMP NEGERI 3 WATES</h2>
+                                <p class="text-xs text-slate-600">Alamat: Jl. Wates – Purworejo, Kulon Progo, Daerah Istimewa Yogyakarta</p>
+                            </div>
+                            <div class="w-16 shrink-0 hidden sm:block"></div>
+                        </div>
+                    `;
+                }
+            }
+
+            const kopPreview = document.getElementById('cfg-kop-preview');
+            if (kopPreview) {
+                if (kopData) {
+                    kopPreview.classList.remove('hidden');
+                    kopPreview.innerHTML = `<p class="text-[10px] font-bold text-slate-500 mb-1">Pratinjau Kop Surat Aktif:</p><img src="${kopData}" alt="Pratinjau Kop Surat" class="w-full max-h-24 object-contain rounded-lg bg-white">`;
+                } else {
+                    kopPreview.classList.add('hidden');
+                    kopPreview.innerHTML = '';
+                }
+            }
 
             const sidebarTp = document.getElementById('sidebar-tp-badge');
             const mobileTp = document.getElementById('mobile-tp-label');
@@ -861,7 +907,8 @@
             },
             branding: {
                 tp: 'TP 2026/2027',
-                logoData: ''
+                logoData: '',
+                kopData: ''
             },
             kepsek: {
                 nama: 'Drs. H. Sutrisno, M.Pd.',
@@ -927,7 +974,8 @@
 
         function normalizeDbStructure(parsed) {
             if (!parsed.pins) parsed.pins = { GURU_PIKET: '1234', ADMIN: '2026', KEPSEK: '3333' };
-            if (!parsed.branding) parsed.branding = { tp: 'TP 2026/2027', logoData: '' };
+            if (!parsed.branding) parsed.branding = { tp: 'TP 2026/2027', logoData: '', kopData: '' };
+            if (typeof parsed.branding.kopData === 'undefined') parsed.branding.kopData = '';
             if (!parsed.kepsek) parsed.kepsek = { nama: 'Drs. H. Sutrisno, M.Pd.', nip: '19680512 199412 1 002' };
 
             const classSet = new Set();
@@ -2838,13 +2886,60 @@
             if (!file) return;
             const reader = new FileReader();
             reader.onload = function (e) {
-                if (!db.branding) db.branding = { tp: 'TP 2026/2027', logoData: '' };
+                if (!db.branding) db.branding = { tp: 'TP 2026/2027', logoData: '', kopData: '' };
                 db.branding.logoData = e.target.result;
                 saveDatabase();
                 renderBrandElements();
                 showToast('Logo sekolah berhasil diperbarui!', 'success');
             };
             reader.readAsDataURL(file);
+        }
+
+        function resetSchoolLogo() {
+            if (!db.branding) db.branding = { tp: 'TP 2026/2027', logoData: '', kopData: '' };
+            db.branding.logoData = '';
+            document.getElementById('cfg-logo-url').value = '';
+            saveDatabase();
+            renderBrandElements();
+            showToast('Logo sekolah dikembalikan ke lambang default.', 'info');
+        }
+
+        function handleKopSuratUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                if (!db.branding) db.branding = { tp: 'TP 2026/2027', logoData: '', kopData: '' };
+                db.branding.kopData = e.target.result;
+                saveDatabase();
+                renderBrandElements();
+                addLog('Pengaturan Kop Surat', 'Mengunggah gambar kop surat baru untuk Laporan Harian Piket');
+                showToast('Kop surat resmi berhasil diunggah & diterapkan ke Laporan Harian!', 'success');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function resetKopSurat() {
+            if (!db.branding) db.branding = { tp: 'TP 2026/2027', logoData: '', kopData: '' };
+            db.branding.kopData = '';
+            const kopInput = document.getElementById('cfg-kop-file');
+            if (kopInput) kopInput.value = '';
+            saveDatabase();
+            renderBrandElements();
+            showToast('Kop surat dikembalikan ke format teks bawaan.', 'info');
+        }
+
+        function saveBrandingSettings() {
+            if (!db.branding) db.branding = { tp: 'TP 2026/2027', logoData: '', kopData: '' };
+            db.branding.tp = document.getElementById('cfg-tahun-pelajaran').value.trim() || 'TP 2026/2027';
+            const urlVal = document.getElementById('cfg-logo-url').value.trim();
+            if (urlVal) {
+                db.branding.logoData = urlVal;
+            }
+            saveDatabase();
+            renderBrandElements();
+            addLog('Pengaturan Identitas', `Memperbarui Tahun Pelajaran menjadi ${db.branding.tp}`);
+            showToast('Logo, kop surat, dan Tahun Pelajaran berhasil disimpan!', 'success');
         }
 
         function resetSchoolLogo() {
