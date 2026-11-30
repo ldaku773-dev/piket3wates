@@ -87,18 +87,16 @@
         <div id="sidebar-overlay" onclick="toggleSidebar()" class="fixed inset-0 bg-slate-900/50 z-30 hidden lg:hidden no-print"></div>
 
         <!-- Sidebar Navigation -->
-        <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-30 h-screen w-72 bg-gradient-to-b from-blue-950 via-blue-900 to-slate-900 text-white flex flex-col justify-between transition-transform duration-300 -translate-x-full lg:translate-x-0 shadow-xl no-print shrink-0">
+        <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-72 bg-gradient-to-b from-blue-950 via-blue-950 to-slate-900 text-white transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out flex flex-col justify-between shrink-0 shadow-xl no-print">
             <div>
                 <!-- School Brand Header -->
                 <div class="p-5 border-b border-white/10">
                     <div class="flex items-center gap-3">
-                        <div class="w-12 h-12 rounded-2xl bg-white p-1.5 flex items-center justify-center shadow-md shrink-0 overflow-hidden" id="sidebar-logo-box"></div>
-                        <div class="min-w-0">
-                            <h1 class="font-extrabold text-sm tracking-wide leading-snug text-white">SMP NEGERI 3 WATES</h1>
+                        <div id="sidebar-logo-box" class="w-12 h-12 rounded-2xl bg-white p-1.5 flex items-center justify-center shrink-0 overflow-hidden shadow-md"></div>
+                        <div>
+                            <h1 class="font-extrabold text-sm tracking-wide leading-snug">SMP NEGERI 3 WATES</h1>
                             <p class="text-xs text-sky-300 font-medium">Sistem Digital Guru Piket</p>
-                            <span id="sidebar-tp-badge" class="inline-block mt-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-200 border border-sky-400/30">
-                                TP 2026/2027
-                            </span>
+                            <span id="sidebar-tp-badge" class="inline-block mt-1 text-[10px] font-bold px-2 py-0.5 rounded-md bg-sky-500/20 text-sky-200 border border-sky-400/30">TP 2026/2027</span>
                         </div>
                     </div>
                 </div>
@@ -109,14 +107,14 @@
                         <div class="flex items-center justify-between mb-1.5">
                             <span class="text-[11px] uppercase tracking-wider text-sky-200 font-semibold">Hak Akses Aktif</span>
                             <button onclick="openRoleSwitcherModal()" class="text-[11px] bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold px-2.5 py-0.5 rounded-lg transition">
-                                <i class="fa-solid fa-lock-open mr-1"></i>Ganti Akun
+                                <i class="fa-solid fa-lock-open mr-1"></i>Login Admin
                             </button>
                         </div>
                         <div class="flex items-center gap-2">
-                            <i id="role-icon" class="fa-solid fa-user-shield text-sky-300"></i>
-                            <span id="role-label" class="font-bold text-sm">Guru Piket</span>
+                            <i id="role-icon" class="fa-solid fa-eye text-sky-300"></i>
+                            <span id="role-label" class="font-bold text-sm">Mode Lihat Saja</span>
                         </div>
-                        <p id="role-desc" class="text-[11px] text-slate-300 mt-1">Input presensi guru, siswa, penanganan kelas & laporan.</p>
+                        <p id="role-desc" class="text-[11px] text-slate-300 mt-1">Hanya melihat laporan & data. Pengisian data dikunci khusus Administrator.</p>
                     </div>
                 </div>
 
@@ -969,43 +967,15 @@
 
         let db = loadDatabase();
         let activeDate = getTodayISO();
-        let currentRole = 'GURU_PIKET';
+        let currentRole = 'VIEWER';
         let kepsekChartInstance = null;
 
-        function normalizeDbStructure(parsed) {
-            if (!parsed.pins) parsed.pins = { GURU_PIKET: '1234', ADMIN: '2026', KEPSEK: '3333' };
-            if (!parsed.branding) parsed.branding = { tp: 'TP 2026/2027', logoData: '', kopData: '' };
-            if (typeof parsed.branding.kopData === 'undefined') parsed.branding.kopData = '';
-            if (!parsed.kepsek) parsed.kepsek = { nama: 'Drs. H. Sutrisno, M.Pd.', nip: '19680512 199412 1 002' };
-
-            const classSet = new Set();
-            (parsed.classes || defaultDatabase.classes).forEach(cls => {
-                const norm = normalizeClassName(cls);
-                if (norm) classSet.add(norm);
-            });
-            ['VII A', 'VII B', 'VII C', 'VII D', 'VIII A', 'VIII B', 'VIII C', 'VIII D', 'IX A', 'IX B', 'IX C', 'IX D'].forEach(cls => classSet.add(cls));
-
-            if (!parsed.teachers) parsed.teachers = [];
-            if (!parsed.students) parsed.students = [];
-            parsed.students.forEach(st => {
-                st.kelas = normalizeClassName(st.kelas);
-                if (st.kelas) classSet.add(st.kelas);
-            });
-
-            if (!parsed.schedules) parsed.schedules = [];
-            parsed.schedules.forEach(sch => {
-                sch.kelas = normalizeClassName(sch.kelas);
-                if (sch.kelas) classSet.add(sch.kelas);
-            });
-
-            parsed.classes = Array.from(classSet).sort(compareClassNames);
-            if (!parsed.piketDuties) parsed.piketDuties = {};
-            if (!parsed.teacherAttendance) parsed.teacherAttendance = {};
-            if (!parsed.absentHandling) parsed.absentHandling = {};
-            if (!parsed.studentAttendance) parsed.studentAttendance = {};
-            if (!parsed.dailyNotes) parsed.dailyNotes = {};
-            if (!parsed.logs) parsed.logs = [];
-            return parsed;
+        function requireAdminAccess() {
+            if (currentRole !== 'ADMIN') {
+                showToast('Pengisian & perubahan data hanya dapat dilakukan oleh Administrator. Silakan klik "Login Admin".', 'warning');
+                return false;
+            }
+            return true;
         }
 
         function loadDatabase() {
@@ -1408,55 +1378,64 @@
         }
 
         function openRoleSwitcherModal(preselectRole = null, onSuccessCallback = null) {
-            const selected = preselectRole || currentRole;
+            const selected = preselectRole || 'ADMIN';
             openModal(
-                'Ganti Hak Akses Pengguna',
+                'Login Hak Akses Administrator',
                 `
-                <p class="text-xs text-slate-600">Pilih peran pengguna dan masukkan PIN akses yang sesuai untuk SMP Negeri 3 Wates.</p>
+                <p class="text-xs text-slate-600">Seluruh pengisian dan perubahan data dikunci khusus untuk <b>Administrator</b>. Pengunjung tanpa PIN tetap dapat melihat dashboard, laporan harian, dan mencetak PDF.</p>
                 <div class="space-y-3">
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">Peran Pengguna</label>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Mode Akses</label>
                         <select id="modal-role-select" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold">
-                            <option value="GURU_PIKET" ${selected === 'GURU_PIKET' ? 'selected' : ''}>Guru Piket (Input Harian & Laporan)</option>
-                            <option value="KEPSEK" ${selected === 'KEPSEK' ? 'selected' : ''}>Kepala Sekolah (Monitoring & Evaluasi)</option>
-                            <option value="ADMIN" ${selected === 'ADMIN' ? 'selected' : ''}>Administrator (Master Data, Cloud & Jadwal)</option>
+                            <option value="ADMIN" ${selected === 'ADMIN' ? 'selected' : ''}>Administrator (Akses Penuh Input & Edit Data)</option>
+                            <option value="VIEWER" ${selected === 'VIEWER' ? 'selected' : ''}>Mode Lihat Saja (Kunci Pengeditan Data)</option>
                         </select>
                     </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">Masukkan PIN Akses</label>
+                    <div id="modal-pin-wrapper">
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Masukkan PIN Administrator</label>
                         <input type="password" id="modal-role-pin" placeholder="••••" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-center font-mono text-base tracking-widest">
-                        <p class="text-[11px] text-slate-400 mt-1">PIN Default — Piket: <b>1234</b> | Kepsek: <b>3333</b> | Admin: <b>2026</b></p>
+                        <p class="text-[11px] text-slate-400 mt-1">PIN Default Admin: <b>2026</b> (dapat diubah di menu Master Data & Cloud)</p>
                     </div>
                 </div>
                 `,
                 `
                 <button onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold hover:bg-slate-100">Batal</button>
-                <button id="confirm-role-btn" class="px-4 py-2 rounded-xl bg-blue-950 text-white text-xs font-bold hover:bg-blue-900">Verifikasi & Masuk</button>
+                <button id="confirm-role-btn" class="px-4 py-2 rounded-xl bg-blue-950 text-white text-xs font-bold hover:bg-blue-900">Konfirmasi</button>
                 `
             );
 
             document.getElementById('confirm-role-btn').onclick = () => {
                 const chosenRole = document.getElementById('modal-role-select').value;
-                const enteredPin = document.getElementById('modal-role-pin').value.trim();
-                const validPin = db.pins[chosenRole];
-
-                if (enteredPin !== validPin) {
-                    showToast('PIN yang Anda masukkan salah!', 'error');
+                if (chosenRole === 'VIEWER') {
+                    currentRole = 'VIEWER';
+                    updateRoleUI();
+                    closeModal();
+                    showToast('Kembali ke Mode Lihat Saja (Read-Only).', 'info');
+                    if (document.getElementById('view-admin-master') && !document.getElementById('view-admin-master').classList.contains('hidden')) {
+                        navigateTo('dashboard');
+                    }
                     return;
                 }
 
-                currentRole = chosenRole;
+                const enteredPin = document.getElementById('modal-role-pin').value.trim();
+                const validPin = db.pins.ADMIN;
+
+                if (enteredPin !== validPin) {
+                    showToast('PIN Administrator salah!', 'error');
+                    return;
+                }
+
+                currentRole = 'ADMIN';
                 updateRoleUI();
                 closeModal();
-                showToast(`Berhasil beralih ke mode ${getRoleDisplayName(chosenRole)}`, 'success');
+                showToast('Login Administrator berhasil! Seluruh fitur input data aktif.', 'success');
                 if (typeof onSuccessCallback === 'function') onSuccessCallback();
             };
         }
 
         function getRoleDisplayName(role) {
             if (role === 'ADMIN') return 'Administrator';
-            if (role === 'KEPSEK') return 'Kepala Sekolah';
-            return 'Guru Piket';
+            return 'Mode Lihat Saja';
         }
 
         function updateRoleUI() {
@@ -1467,19 +1446,14 @@
 
             if (currentRole === 'ADMIN') {
                 label.textContent = 'Administrator';
-                desc.textContent = 'Akses penuh pengelolaan database guru, siswa, jadwal pelajaran, PIN, dan cloud.';
-                icon.className = 'fa-solid fa-gear text-amber-300';
-                mobBadge.textContent = 'Admin';
-            } else if (currentRole === 'KEPSEK') {
-                label.textContent = 'Kepala Sekolah';
-                desc.textContent = 'Mode pemantauan eksekutif kehadiran guru, siswa, dan tren bulanan.';
-                icon.className = 'fa-solid fa-user-tie text-emerald-300';
-                mobBadge.textContent = 'Kepsek';
+                desc.textContent = 'Akses penuh pengisian kehadiran, penanganan kelas, master data & cloud.';
+                icon.className = 'fa-solid fa-user-shield text-amber-300';
+                mobBadge.textContent = 'Admin Aktif';
             } else {
-                label.textContent = 'Guru Piket';
-                desc.textContent = 'Input presensi guru, siswa, penanganan kelas & laporan harian.';
-                icon.className = 'fa-solid fa-user-shield text-sky-300';
-                mobBadge.textContent = 'Guru Piket';
+                label.textContent = 'Mode Lihat Saja';
+                desc.textContent = 'Hanya melihat laporan & rekap. Pengisian data dikunci khusus Administrator.';
+                icon.className = 'fa-solid fa-eye text-sky-300';
+                mobBadge.textContent = 'Lihat Saja';
             }
         }
 
@@ -1669,7 +1643,7 @@
         }
 
         function savePiketDutyForm() {
-            if (currentRole === 'KEPSEK') return showToast('Mode Kepala Sekolah hanya untuk pemantauan.', 'warning');
+            if (!requireAdminAccess()) return;
             ensureDateRecordsExist(activeDate);
 
             const officers = [0, 1, 2, 3].map(idx => document.getElementById(`piket-officer-${idx}`).value);
@@ -1736,7 +1710,7 @@
         }
 
         function setTeacherStatus(teacherId, status) {
-            if (currentRole === 'KEPSEK') return showToast('Akses ditolak untuk mode Kepala Sekolah.', 'warning');
+            if (!requireAdminAccess()) return;
             ensureDateRecordsExist(activeDate);
 
             const prev = db.teacherAttendance[activeDate][teacherId] || { status: 'Hadir', note: '' };
@@ -1759,7 +1733,7 @@
         }
 
         function setTeacherNote(teacherId, note) {
-            if (currentRole === 'KEPSEK') return;
+            if (!requireAdminAccess()) return;
             ensureDateRecordsExist(activeDate);
             const prev = db.teacherAttendance[activeDate][teacherId] || { status: 'Hadir', note: '' };
             db.teacherAttendance[activeDate][teacherId] = { ...prev, note };
@@ -1767,7 +1741,7 @@
         }
 
         function markAllTeachersPresent() {
-            if (currentRole === 'KEPSEK') return showToast('Akses ditolak untuk mode Kepala Sekolah.', 'warning');
+            if (!requireAdminAccess()) return;
             ensureDateRecordsExist(activeDate);
             db.teachers.forEach(t => {
                 db.teacherAttendance[activeDate][t.id] = { status: 'Hadir', note: '' };
@@ -1881,7 +1855,7 @@
         }
 
         function updateHandlingField(handlingId, field, value) {
-            if (currentRole === 'KEPSEK') return showToast('Mode Kepala Sekolah tidak dapat mengubah data.', 'warning');
+            if (!requireAdminAccess()) return;
             const list = db.absentHandling[activeDate] || [];
             const item = list.find(i => i.id === handlingId);
             if (!item) return;
@@ -1897,7 +1871,7 @@
         }
 
         function openManualHandlingModal() {
-            if (currentRole === 'KEPSEK') return showToast('Akses ditolak.', 'warning');
+            if (!requireAdminAccess()) return;
             openModal(
                 'Tambah Penanganan Kelas Manual',
                 `
@@ -1962,6 +1936,7 @@
         }
 
         function deleteHandlingItem(id) {
+            if (!requireAdminAccess()) return;
             db.absentHandling[activeDate] = (db.absentHandling[activeDate] || []).filter(i => i.id !== id);
             saveDatabase();
             refreshAllViews();
@@ -2074,7 +2049,7 @@
         }
 
         function setStudentStatus(kelas, studentId, status) {
-            if (currentRole === 'KEPSEK') return showToast('Akses ditolak untuk mode Kepala Sekolah.', 'warning');
+            if (!requireAdminAccess()) return;
             ensureDateRecordsExist(activeDate);
             if (!db.studentAttendance[activeDate][kelas]) db.studentAttendance[activeDate][kelas] = {};
             const prev = db.studentAttendance[activeDate][kelas][studentId] || { status: 'Hadir', note: '' };
@@ -2085,7 +2060,7 @@
         }
 
         function setStudentNote(kelas, studentId, note) {
-            if (currentRole === 'KEPSEK') return;
+            if (!requireAdminAccess()) return;
             ensureDateRecordsExist(activeDate);
             if (!db.studentAttendance[activeDate][kelas]) db.studentAttendance[activeDate][kelas] = {};
             const prev = db.studentAttendance[activeDate][kelas][studentId] || { status: 'Hadir', note: '' };
@@ -2094,7 +2069,7 @@
         }
 
         function markClassStudentsPresent() {
-            if (currentRole === 'KEPSEK') return showToast('Akses ditolak.', 'warning');
+            if (!requireAdminAccess()) return;
             const selectedClass = document.getElementById('siswa-kelas-selector').value;
             ensureDateRecordsExist(activeDate);
             db.studentAttendance[activeDate][selectedClass] = {};
@@ -2105,7 +2080,7 @@
         }
 
         function deleteSingleStudent(studentId) {
-            if (currentRole === 'KEPSEK') return showToast('Akses ditolak.', 'warning');
+            if (!requireAdminAccess()) return;
             const st = db.students.find(s => s.id === studentId);
             db.students = db.students.filter(s => s.id !== studentId);
             saveDatabase();
@@ -2116,7 +2091,7 @@
         }
 
         function confirmDeleteClassStudents() {
-            if (currentRole === 'KEPSEK') return showToast('Akses ditolak.', 'warning');
+            if (!requireAdminAccess()) return;
             const selectedClass = document.getElementById('siswa-kelas-selector').value;
             const count = db.students.filter(s => s.kelas === selectedClass).length;
 
@@ -2150,7 +2125,7 @@
         }
 
         function confirmDeleteSelectedClass() {
-            if (currentRole === 'KEPSEK') return showToast('Akses ditolak untuk mode Kepala Sekolah.', 'warning');
+            if (!requireAdminAccess()) return;
             const kelas = document.getElementById('siswa-kelas-selector').value;
             if (db.classes.length <= 1) return showToast('Minimal harus ada 1 kelas aktif.', 'warning');
             const studentCount = db.students.filter(s => s.kelas === kelas).length;
@@ -2178,7 +2153,7 @@
         }
 
         function openAddStudentModal() {
-            if (currentRole === 'KEPSEK') return showToast('Akses ditolak untuk mode Kepala Sekolah.', 'warning');
+            if (!requireAdminAccess()) return;
             const activeClass = document.getElementById('siswa-kelas-selector').value || db.classes[0];
             openModal(
                 'Tambah Siswa Manual',
@@ -2252,6 +2227,7 @@
         }
 
         function handleImportStudentsExcel(event) {
+            if (!requireAdminAccess()) { event.target.value = ''; return; }
             const file = event.target.files[0];
             if (!file) return;
 
@@ -2369,7 +2345,7 @@
         }
 
         function openAddScheduleModal() {
-            if (currentRole === 'KEPSEK') return showToast('Akses ditolak.', 'warning');
+            if (!requireAdminAccess()) return;
             openModal(
                 'Tambah Jadwal Pelajaran',
                 `
@@ -2428,7 +2404,7 @@
         }
 
         function deleteSchedule(id) {
-            if (currentRole === 'KEPSEK') return showToast('Akses ditolak.', 'warning');
+            if (!requireAdminAccess()) return;
             db.schedules = db.schedules.filter(s => s.id !== id);
             saveDatabase();
             renderScheduleTable();
@@ -2445,6 +2421,7 @@
         }
 
         function handleImportScheduleExcel(event) {
+            if (!requireAdminAccess()) { event.target.value = ''; return; }
             const file = event.target.files[0];
             if (!file) return;
             const reader = new FileReader();
@@ -2491,7 +2468,7 @@
         // 7. LAPORAN HARIAN & EKSPOR EXCEL / PDF
         // =========================================================================
         function saveDailyNotes() {
-            if (currentRole === 'KEPSEK') return;
+            if (!requireAdminAccess()) return;
             ensureDateRecordsExist(activeDate);
             db.dailyNotes[activeDate] = {
                 situasi: document.getElementById('note-situasi').value,
