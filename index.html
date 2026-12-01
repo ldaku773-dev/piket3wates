@@ -738,11 +738,11 @@
                                     </div>
                                     <div>
                                         <label class="block font-bold text-slate-700 mb-1">PIN Admin</label>
-                                        <input type="password" id="cfg-pin-admin" maxlength="6" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-center font-mono font-bold">
+                                        <input type="text" id="cfg-pin-admin" maxlength="6" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-center font-mono font-bold">
                                     </div>
                                     <div>
                                         <label class="block font-bold text-slate-700 mb-1">PIN Kepsek</label>
-                                        <input type="password" id="cfg-pin-kepsek" maxlength="6" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-center font-mono font-bold">
+                                        <input type="text" id="cfg-pin-kepsek" maxlength="6" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-center font-mono font-bold">
                                     </div>
                                 </div>
                                 <div class="flex flex-wrap gap-2 pt-3">
@@ -2430,7 +2430,7 @@
         }
 
         function openAddScheduleModal() {
-            if (!requireAdminAccess()) return;
+            if (!requirePiketAccess()) return;
             openModal(
                 'Tambah Jadwal Pelajaran',
                 `
@@ -2475,16 +2475,32 @@
         }
 
         function saveNewSchedule() {
+            if (!requirePiketAccess()) return;
             const hari = document.getElementById('sch-hari').value;
             const jam = document.getElementById('sch-jam').value.trim() || '1-2';
             const kelas = normalizeClassName(document.getElementById('sch-kelas').value);
             const mapel = document.getElementById('sch-mapel').value.trim() || 'Mata Pelajaran';
             const guruId = document.getElementById('sch-guru').value;
 
+            if (!db.classes.includes(kelas)) {
+                db.classes.push(kelas);
+                db.classes.sort(compareClassNames);
+                populateClassSelects();
+            }
+
             db.schedules.push({ id: 'J' + Date.now(), hari, jam, kelas, mapel, guruId });
             saveDatabase();
+            addLog('Tambah Jadwal', `Menambahkan jadwal ${hari} Jam ke-${jam} kelas ${kelas} (${mapel})`);
             closeModal();
             showToast('Jadwal pelajaran baru berhasil disimpan.', 'success');
+            renderScheduleTable();
+        }
+
+        function deleteSchedule(id) {
+            if (!requirePiketAccess()) return;
+            db.schedules = db.schedules.filter(s => s.id !== id);
+            saveDatabase();
+            addLog('Hapus Jadwal', `Menghapus jadwal pelajaran (${id})`);
             renderScheduleTable();
         }
 
