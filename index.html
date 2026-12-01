@@ -79,7 +79,7 @@
                 </div>
             </div>
             <span id="mobile-role-badge" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-sky-500/20 text-sky-200 border border-sky-400/30">
-                Guru Piket
+                Lihat Saja
             </span>
         </header>
 
@@ -114,7 +114,7 @@
                             <i id="role-icon" class="fa-solid fa-eye text-sky-300"></i>
                             <span id="role-label" class="font-bold text-sm">Mode Lihat Saja</span>
                         </div>
-                        <p id="role-desc" class="text-[11px] text-slate-300 mt-1">Hanya melihat laporan & data. Login untuk mengisi data piket atau mengelola sistem.</p>
+                        <p id="role-desc" class="text-[11px] text-slate-300 mt-1">Hanya melihat laporan & rekap. Klik Login Akses untuk mengisi data.</p>
                     </div>
                 </div>
 
@@ -775,7 +775,6 @@
         const CLOUD_CFG_KEY = 'smpn3wates_supabase_cfg_v1';
         const CLOUD_ROW_ID = 'smpn3wates_main_state';
 
-        // Opsional: isi langsung di sini jika ingin permanen di kode GitHub
         const HARDCODED_SUPABASE_URL = '';
         const HARDCODED_SUPABASE_KEY = '';
 
@@ -895,6 +894,51 @@
             const pb = parseCls(b);
             if (pa.rank !== pb.rank) return pa.rank - pb.rank;
             return pa.suffix.localeCompare(pb.suffix, 'id', { numeric: true });
+        }
+
+        function normalizeDbStructure(rawDb) {
+            const merged = Object.assign(JSON.parse(JSON.stringify(defaultDatabase)), rawDb || {});
+            merged.pins = Object.assign({ GURU_PIKET: '1234', ADMIN: '2026', KEPSEK: '3333' }, merged.pins || {});
+            merged.branding = Object.assign({ tp: 'TP 2026/2027', logoData: '', kopData: '' }, merged.branding || {});
+
+            const classSet = new Set();
+            (merged.classes || []).forEach(c => {
+                const norm = normalizeClassName(c);
+                if (norm) classSet.add(norm);
+            });
+
+            (merged.students || []).forEach(s => {
+                s.kelas = normalizeClassName(s.kelas);
+                if (s.kelas) classSet.add(s.kelas);
+            });
+
+            (merged.schedules || []).forEach(sch => {
+                sch.kelas = normalizeClassName(sch.kelas);
+                if (sch.kelas) classSet.add(sch.kelas);
+            });
+
+            if (merged.studentAttendance) {
+                Object.keys(merged.studentAttendance).forEach(dateKey => {
+                    const dayObj = merged.studentAttendance[dateKey] || {};
+                    const newDayObj = {};
+                    Object.keys(dayObj).forEach(rawCls => {
+                        const normCls = normalizeClassName(rawCls);
+                        newDayObj[normCls] = Object.assign(newDayObj[normCls] || {}, dayObj[rawCls]);
+                    });
+                    merged.studentAttendance[dateKey] = newDayObj;
+                });
+            }
+
+            if (merged.absentHandling) {
+                Object.keys(merged.absentHandling).forEach(dateKey => {
+                    (merged.absentHandling[dateKey] || []).forEach(item => {
+                        item.kelas = normalizeClassName(item.kelas);
+                    });
+                });
+            }
+
+            merged.classes = Array.from(classSet).sort(compareClassNames);
+            return merged;
         }
 
         const defaultDatabase = {
@@ -2958,28 +3002,6 @@
             renderBrandElements();
             addLog('Pengaturan Identitas', `Memperbarui Tahun Pelajaran menjadi ${db.branding.tp}`);
             showToast('Logo, kop surat, dan Tahun Pelajaran berhasil disimpan!', 'success');
-        }
-
-        function resetSchoolLogo() {
-            if (!db.branding) db.branding = { tp: 'TP 2026/2027', logoData: '' };
-            db.branding.logoData = '';
-            document.getElementById('cfg-logo-url').value = '';
-            saveDatabase();
-            renderBrandElements();
-            showToast('Logo sekolah dikembalikan ke lambang default.', 'info');
-        }
-
-        function saveBrandingSettings() {
-            if (!db.branding) db.branding = { tp: 'TP 2026/2027', logoData: '' };
-            db.branding.tp = document.getElementById('cfg-tahun-pelajaran').value.trim() || 'TP 2026/2027';
-            const urlVal = document.getElementById('cfg-logo-url').value.trim();
-            if (urlVal) {
-                db.branding.logoData = urlVal;
-            }
-            saveDatabase();
-            renderBrandElements();
-            addLog('Pengaturan Identitas', `Memperbarui Tahun Pelajaran menjadi ${db.branding.tp}`);
-            showToast('Logo dan Tahun Pelajaran berhasil disimpan!', 'success');
         }
 
         function openAddTeacherModal() {
