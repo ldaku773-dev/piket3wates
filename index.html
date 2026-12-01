@@ -107,14 +107,14 @@
                         <div class="flex items-center justify-between mb-1.5">
                             <span class="text-[11px] uppercase tracking-wider text-sky-200 font-semibold">Hak Akses Aktif</span>
                             <button onclick="openRoleSwitcherModal()" class="text-[11px] bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold px-2.5 py-0.5 rounded-lg transition">
-                                <i class="fa-solid fa-lock-open mr-1"></i>Login Admin
+                                <i class="fa-solid fa-lock-open mr-1"></i>Login Akses
                             </button>
                         </div>
                         <div class="flex items-center gap-2">
                             <i id="role-icon" class="fa-solid fa-eye text-sky-300"></i>
                             <span id="role-label" class="font-bold text-sm">Mode Lihat Saja</span>
                         </div>
-                        <p id="role-desc" class="text-[11px] text-slate-300 mt-1">Hanya melihat laporan & data. Pengisian data dikunci khusus Administrator.</p>
+                        <p id="role-desc" class="text-[11px] text-slate-300 mt-1">Hanya melihat laporan & data. Login untuk mengisi data piket atau mengelola sistem.</p>
                     </div>
                 </div>
 
@@ -970,9 +970,25 @@
         let currentRole = 'VIEWER';
         let kepsekChartInstance = null;
 
+        function canInputPiket() {
+            return currentRole === 'GURU_PIKET' || currentRole === 'KEPSEK' || currentRole === 'ADMIN';
+        }
+
+        function canManageMaster() {
+            return currentRole === 'KEPSEK' || currentRole === 'ADMIN';
+        }
+
+        function requirePiketAccess() {
+            if (!canInputPiket()) {
+                showToast('Silakan klik "Login Akses" (Guru Piket / Kepala Sekolah / Admin) untuk mengisi data.', 'warning');
+                return false;
+            }
+            return true;
+        }
+
         function requireAdminAccess() {
-            if (currentRole !== 'ADMIN') {
-                showToast('Pengisian & perubahan data hanya dapat dilakukan oleh Administrator. Silakan klik "Login Admin".', 'warning');
+            if (!canManageMaster()) {
+                showToast('Akses menu Master Data & Cloud khusus Kepala Sekolah atau Administrator.', 'warning');
                 return false;
             }
             return true;
@@ -1346,8 +1362,12 @@
         }
 
         function navigateTo(pageKey) {
-            if (pageKey === 'admin-master' && currentRole !== 'ADMIN') {
+            if (pageKey === 'admin-master' && !canManageMaster()) {
                 openRoleSwitcherModal('ADMIN', () => navigateTo('admin-master'));
+                return;
+            }
+            if (pageKey === 'kepsek-monitor' && !canManageMaster()) {
+                openRoleSwitcherModal('KEPSEK', () => navigateTo('kepsek-monitor'));
                 return;
             }
 
@@ -1378,23 +1398,25 @@
         }
 
         function openRoleSwitcherModal(preselectRole = null, onSuccessCallback = null) {
-            const selected = preselectRole || 'ADMIN';
+            const selected = preselectRole || 'GURU_PIKET';
             openModal(
-                'Login Hak Akses Administrator',
+                'Pilih Hak Akses Pengguna',
                 `
-                <p class="text-xs text-slate-600">Seluruh pengisian dan perubahan data dikunci khusus untuk <b>Administrator</b>. Pengunjung tanpa PIN tetap dapat melihat dashboard, laporan harian, dan mencetak PDF.</p>
+                <p class="text-xs text-slate-600">Pilih peran sesuai tugas Anda: <b>Guru Piket</b> dapat mengisi kehadiran guru, penanganan kelas, kehadiran siswa & laporan harian; <b>Kepala Sekolah & Admin</b> dapat mengakses seluruh fitur.</p>
                 <div class="space-y-3">
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">Mode Akses</label>
-                        <select id="modal-role-select" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold">
-                            <option value="ADMIN" ${selected === 'ADMIN' ? 'selected' : ''}>Administrator (Akses Penuh Input & Edit Data)</option>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Peran Pengguna</label>
+                        <select id="modal-role-select" onchange="togglePinFieldVisibility(this.value)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold">
+                            <option value="GURU_PIKET" ${selected === 'GURU_PIKET' ? 'selected' : ''}>Guru Piket (Isi Kehadiran, Penanganan Kelas & Laporan)</option>
+                            <option value="KEPSEK" ${selected === 'KEPSEK' ? 'selected' : ''}>Kepala Sekolah (Akses Penuh Semua Menu)</option>
+                            <option value="ADMIN" ${selected === 'ADMIN' ? 'selected' : ''}>Administrator (Akses Penuh Semua Menu)</option>
                             <option value="VIEWER" ${selected === 'VIEWER' ? 'selected' : ''}>Mode Lihat Saja (Kunci Pengeditan Data)</option>
                         </select>
                     </div>
-                    <div id="modal-pin-wrapper">
-                        <label class="block text-xs font-bold text-slate-700 mb-1">Masukkan PIN Administrator</label>
+                    <div id="modal-pin-wrapper" class="${selected === 'VIEWER' ? 'hidden' : ''}">
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Masukkan PIN Akses</label>
                         <input type="password" id="modal-role-pin" placeholder="••••" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-center font-mono text-base tracking-widest">
-                        <p class="text-[11px] text-slate-400 mt-1">PIN Default Admin: <b>2026</b> (dapat diubah di menu Master Data & Cloud)</p>
+                        <p class="text-[11px] text-slate-400 mt-1">PIN Default — Piket: <b>1234</b> | Kepsek: <b>3333</b> | Admin: <b>2026</b></p>
                     </div>
                 </div>
                 `,
@@ -1418,23 +1440,32 @@
                 }
 
                 const enteredPin = document.getElementById('modal-role-pin').value.trim();
-                const validPin = db.pins.ADMIN;
+                const validPin = db.pins[chosenRole];
 
                 if (enteredPin !== validPin) {
-                    showToast('PIN Administrator salah!', 'error');
+                    showToast('PIN akses salah! Silakan periksa kembali.', 'error');
                     return;
                 }
 
-                currentRole = 'ADMIN';
+                currentRole = chosenRole;
                 updateRoleUI();
                 closeModal();
-                showToast('Login Administrator berhasil! Seluruh fitur input data aktif.', 'success');
+                showToast(`Login berhasil sebagai ${getRoleDisplayName(chosenRole)}!`, 'success');
                 if (typeof onSuccessCallback === 'function') onSuccessCallback();
             };
         }
 
+        function togglePinFieldVisibility(roleVal) {
+            const wrapper = document.getElementById('modal-pin-wrapper');
+            if (!wrapper) return;
+            if (roleVal === 'VIEWER') wrapper.classList.add('hidden');
+            else wrapper.classList.remove('hidden');
+        }
+
         function getRoleDisplayName(role) {
             if (role === 'ADMIN') return 'Administrator';
+            if (role === 'KEPSEK') return 'Kepala Sekolah';
+            if (role === 'GURU_PIKET') return 'Guru Piket';
             return 'Mode Lihat Saja';
         }
 
@@ -1446,12 +1477,22 @@
 
             if (currentRole === 'ADMIN') {
                 label.textContent = 'Administrator';
-                desc.textContent = 'Akses penuh pengisian kehadiran, penanganan kelas, master data & cloud.';
+                desc.textContent = 'Akses penuh seluruh fitur operasional, monitoring, master data & cloud.';
                 icon.className = 'fa-solid fa-user-shield text-amber-300';
                 mobBadge.textContent = 'Admin Aktif';
+            } else if (currentRole === 'KEPSEK') {
+                label.textContent = 'Kepala Sekolah';
+                desc.textContent = 'Akses penuh seluruh fitur operasional, monitoring kepsek & master data.';
+                icon.className = 'fa-solid fa-user-tie text-emerald-300';
+                mobBadge.textContent = 'Kepsek Aktif';
+            } else if (currentRole === 'GURU_PIKET') {
+                label.textContent = 'Guru Piket';
+                desc.textContent = 'Dapat mengisi kehadiran guru, penanganan kelas, kehadiran siswa & laporan harian.';
+                icon.className = 'fa-solid fa-user-check text-sky-300';
+                mobBadge.textContent = 'Guru Piket';
             } else {
                 label.textContent = 'Mode Lihat Saja';
-                desc.textContent = 'Hanya melihat laporan & rekap. Pengisian data dikunci khusus Administrator.';
+                desc.textContent = 'Hanya melihat laporan & rekap. Klik Login Akses untuk mengisi data.';
                 icon.className = 'fa-solid fa-eye text-sky-300';
                 mobBadge.textContent = 'Lihat Saja';
             }
@@ -1643,7 +1684,7 @@
         }
 
         function savePiketDutyForm() {
-            if (!requireAdminAccess()) return;
+            if (!requirePiketAccess()) return;
             ensureDateRecordsExist(activeDate);
 
             const officers = [0, 1, 2, 3].map(idx => document.getElementById(`piket-officer-${idx}`).value);
@@ -1710,7 +1751,7 @@
         }
 
         function setTeacherStatus(teacherId, status) {
-            if (!requireAdminAccess()) return;
+            if (!requirePiketAccess()) return;
             ensureDateRecordsExist(activeDate);
 
             const prev = db.teacherAttendance[activeDate][teacherId] || { status: 'Hadir', note: '' };
@@ -1733,7 +1774,7 @@
         }
 
         function setTeacherNote(teacherId, note) {
-            if (!requireAdminAccess()) return;
+            if (!requirePiketAccess()) return;
             ensureDateRecordsExist(activeDate);
             const prev = db.teacherAttendance[activeDate][teacherId] || { status: 'Hadir', note: '' };
             db.teacherAttendance[activeDate][teacherId] = { ...prev, note };
@@ -1741,7 +1782,7 @@
         }
 
         function markAllTeachersPresent() {
-            if (!requireAdminAccess()) return;
+            if (!requirePiketAccess()) return;
             ensureDateRecordsExist(activeDate);
             db.teachers.forEach(t => {
                 db.teacherAttendance[activeDate][t.id] = { status: 'Hadir', note: '' };
@@ -1855,7 +1896,7 @@
         }
 
         function updateHandlingField(handlingId, field, value) {
-            if (!requireAdminAccess()) return;
+            if (!requirePiketAccess()) return;
             const list = db.absentHandling[activeDate] || [];
             const item = list.find(i => i.id === handlingId);
             if (!item) return;
@@ -1871,7 +1912,7 @@
         }
 
         function openManualHandlingModal() {
-            if (!requireAdminAccess()) return;
+            if (!requirePiketAccess()) return;
             openModal(
                 'Tambah Penanganan Kelas Manual',
                 `
@@ -1936,7 +1977,7 @@
         }
 
         function deleteHandlingItem(id) {
-            if (!requireAdminAccess()) return;
+            if (!requirePiketAccess()) return;
             db.absentHandling[activeDate] = (db.absentHandling[activeDate] || []).filter(i => i.id !== id);
             saveDatabase();
             refreshAllViews();
@@ -2049,7 +2090,7 @@
         }
 
         function setStudentStatus(kelas, studentId, status) {
-            if (!requireAdminAccess()) return;
+            if (!requirePiketAccess()) return;
             ensureDateRecordsExist(activeDate);
             if (!db.studentAttendance[activeDate][kelas]) db.studentAttendance[activeDate][kelas] = {};
             const prev = db.studentAttendance[activeDate][kelas][studentId] || { status: 'Hadir', note: '' };
@@ -2060,7 +2101,7 @@
         }
 
         function setStudentNote(kelas, studentId, note) {
-            if (!requireAdminAccess()) return;
+            if (!requirePiketAccess()) return;
             ensureDateRecordsExist(activeDate);
             if (!db.studentAttendance[activeDate][kelas]) db.studentAttendance[activeDate][kelas] = {};
             const prev = db.studentAttendance[activeDate][kelas][studentId] || { status: 'Hadir', note: '' };
@@ -2069,7 +2110,7 @@
         }
 
         function markClassStudentsPresent() {
-            if (!requireAdminAccess()) return;
+            if (!requirePiketAccess()) return;
             const selectedClass = document.getElementById('siswa-kelas-selector').value;
             ensureDateRecordsExist(activeDate);
             db.studentAttendance[activeDate][selectedClass] = {};
@@ -2468,7 +2509,7 @@
         // 7. LAPORAN HARIAN & EKSPOR EXCEL / PDF
         // =========================================================================
         function saveDailyNotes() {
-            if (!requireAdminAccess()) return;
+            if (!requirePiketAccess()) return;
             ensureDateRecordsExist(activeDate);
             db.dailyNotes[activeDate] = {
                 situasi: document.getElementById('note-situasi').value,
